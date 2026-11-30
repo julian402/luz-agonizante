@@ -15,7 +15,7 @@ signal golpeado(danio)
 @export var oscuridad = 20.0
 @export var penumbra = 5.0
 # En la luz se cura despacio: la luz es vida.
-@export var regen_luz = 6.0
+@export var regen_luz = 4.0
 var reloj = 0.0
 var vida_inicial = 0.0
 var punto = Vector3.ZERO

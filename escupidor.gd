@@ -16,9 +16,9 @@ enum Estado { QUIETO, ACERCARSE, APUNTAR, DISPARAR, RECARGA, ALEJARSE }
 @export var rapidez_huir = 2.5
 @export var tiempo_aviso = 0.6
 @export var tiempo_disparo = 0.5
-@export var tiempo_recarga = 2.0
-@export var rapidez_bola = 7.0
-@export var danio_bola = 11
+@export var tiempo_recarga = 1.6
+@export var rapidez_bola = 8.5
+@export var danio_bola = 15
 @export var patrulla_rango = 3.0
 @export var orbe_valor = 40
 const COLOR = Color("#7CFF4F")

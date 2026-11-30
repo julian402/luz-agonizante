@@ -95,7 +95,7 @@ script = ExtResource("5_esquivar")
 [node name="Salud" type="Node" parent="Personaje" unique_id=872870991]
 script = ExtResource("8_salud")
 vida = 100
-invulnerable = 0.8
+invulnerable = 0.6
 oscuridad = 8.0
 penumbra = 2.0
 reapariciones = 0

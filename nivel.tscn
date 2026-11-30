@@ -3747,13 +3747,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0, 0)
 [node name="Titulo1" type="Label3D" parent="Sector1_Celdas" unique_id=1590117237]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 4.7, -1.16)
 pixel_size = 0.0075
-modulate = Color(0.95, 0.88, 0.72, 0.88)
+modulate = Color(0.95, 0.88, 0.72, 0.5)
 outline_modulate = Color(0.03, 0.03, 0.05, 0.95)
 text = "I · Celdas de los Prisioneros"
-font_size = 46
+font_size = 30
 outline_size = 10
 
 [node name="Controles" type="Label3D" parent="Sector1_Celdas" unique_id=1904062641]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 3.3, -1.14)
 pixel_size = 0.0052
 modulate = Color(1, 0.92, 0.65, 1)
@@ -3853,6 +3854,7 @@ material_override = ExtResource("3_mki3n")
 mesh = SubResource("ArrayMesh_tpag4")
 
 [node name="GuiaCripta" type="Label3D" parent="Sector1_Celdas" unique_id=126927433]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 2, -1.14)
 pixel_size = 0.006
 modulate = Color(0.55, 0.85, 1, 0.9)
@@ -4269,10 +4271,10 @@ outline_size = 10
 [node name="TituloCamp" type="Label3D" parent="TorresYCampanario" unique_id=803499444]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88, 26.2, -1.16)
 pixel_size = 0.0075
-modulate = Color(0.85, 0.92, 1, 0.9)
+modulate = Color(0.85, 0.92, 1, 0.5)
 outline_modulate = Color(0.03, 0.03, 0.05, 0.95)
 text = "Campanario · Azoteas Oscuras"
-font_size = 46
+font_size = 30
 outline_size = 10
 
 [node name="Antorcha4" type="Node3D" parent="TorresYCampanario" unique_id=1494084028 instance=ExtResource("10_s0qon")]
@@ -4414,10 +4416,10 @@ collision_mask = 3
 axis_lock_linear_z = true
 script = ExtResource("20_gn6oy")
 rango_ataque = 2.5
-tiempo_aviso = 1.0
-tiempo_recarga = 2.4
+tiempo_aviso = 0.8
+tiempo_recarga = 2.0
 alcance_golpe = 3.0
-danio = 22
+danio = 28
 vida = 16.0
 vida_huida = 0.0
 
@@ -4794,10 +4796,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 121, 0, 0)
 [node name="TituloCentro" type="Label3D" parent="TorresYCampanario" unique_id=1166823750]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88, 6, -1.16)
 pixel_size = 0.008
-modulate = Color(0.95, 0.88, 0.72, 0.88)
+modulate = Color(0.95, 0.88, 0.72, 0.5)
 outline_modulate = Color(0.03, 0.03, 0.05, 0.95)
 text = "Cruce de los Pilares"
-font_size = 48
+font_size = 30
 outline_size = 10
 
 [node name="ColPozoCentIzq" type="Node3D" parent="TorresYCampanario" unique_id=1772888483 instance=ExtResource("22_882k0")]
@@ -4989,10 +4991,10 @@ collision_mask = 3
 axis_lock_linear_z = true
 script = ExtResource("20_gn6oy")
 rango_ataque = 2.5
-tiempo_aviso = 1.0
-tiempo_recarga = 2.5
+tiempo_aviso = 0.8
+tiempo_recarga = 2.0
 alcance_golpe = 3.0
-danio = 22
+danio = 28
 vida = 16.0
 vida_huida = 0.0
 
@@ -5122,6 +5124,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.375, -0.14, 0)
 mesh = SubResource("BoxMesh_oiq4h")
 
 [node name="GuiaPozoC" type="Label3D" parent="TorresYCampanario" unique_id=1954319143]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83, 1.9, -1.14)
 pixel_size = 0.0058
 modulate = Color(0.45, 0.95, 0.72, 0.9)
@@ -5135,10 +5138,10 @@ outline_size = 10
 [node name="TituloCripta" type="Label3D" parent="CriptaOscura" unique_id=1218629162]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, -9.2, -1.16)
 pixel_size = 0.0075
-modulate = Color(0.72, 0.8, 1, 0.88)
+modulate = Color(0.72, 0.8, 1, 0.5)
 outline_modulate = Color(0.03, 0.03, 0.05, 0.95)
 text = "Cripta Oscura · Senda de Sombras"
-font_size = 46
+font_size = 30
 outline_size = 10
 
 [node name="Antorcha1" type="Node3D" parent="CriptaOscura" unique_id=172960666 instance=ExtResource("10_s0qon")]
@@ -5241,10 +5244,10 @@ collision_mask = 3
 axis_lock_linear_z = true
 script = ExtResource("20_gn6oy")
 rango_ataque = 2.5
-tiempo_aviso = 1.0
-tiempo_recarga = 2.5
+tiempo_aviso = 0.8
+tiempo_recarga = 2.0
 alcance_golpe = 3.0
-danio = 22
+danio = 28
 vida = 16.0
 vida_huida = 0.0
 
@@ -5319,10 +5322,10 @@ omni_range = 7.5
 [node name="TituloAlc" type="Label3D" parent="Alcantarillas" unique_id=2032642589]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 114, -9.2, -1.16)
 pixel_size = 0.0075
-modulate = Color(0.68, 0.95, 0.8, 0.88)
+modulate = Color(0.68, 0.95, 0.8, 0.5)
 outline_modulate = Color(0.03, 0.03, 0.05, 0.95)
 text = "II · Alcantarillas Musgosas"
-font_size = 46
+font_size = 30
 outline_size = 10
 
 [node name="Antorcha1" type="Node3D" parent="Alcantarillas" unique_id=1068540770 instance=ExtResource("10_s0qon")]
@@ -5586,10 +5589,10 @@ collision_mask = 3
 axis_lock_linear_z = true
 script = ExtResource("20_gn6oy")
 rango_ataque = 2.5
-tiempo_aviso = 1.0
-tiempo_recarga = 2.4
+tiempo_aviso = 0.8
+tiempo_recarga = 2.0
 alcance_golpe = 3.0
-danio = 22
+danio = 28
 vida = 16.0
 vida_huida = 0.0
 
@@ -5608,10 +5611,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 174.5, -14, 0)
 [node name="TituloMur" type="Label3D" parent="MurallasYPozoAbismo" unique_id=840280053]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 152, 6.2, -1.16)
 pixel_size = 0.008
-modulate = Color(0.95, 0.72, 0.65, 0.9)
+modulate = Color(0.95, 0.72, 0.65, 0.5)
 outline_modulate = Color(0.03, 0.03, 0.05, 0.95)
 text = "III · Murallas Oscuras"
-font_size = 50
+font_size = 30
 outline_size = 10
 
 [node name="Antorcha1" type="Node3D" parent="MurallasYPozoAbismo" unique_id=1855010944 instance=ExtResource("10_s0qon")]
@@ -5803,10 +5806,10 @@ collision_mask = 3
 axis_lock_linear_z = true
 script = ExtResource("20_gn6oy")
 rango_ataque = 2.5
-tiempo_aviso = 1.0
-tiempo_recarga = 2.4
+tiempo_aviso = 0.8
+tiempo_recarga = 2.0
 alcance_golpe = 3.0
-danio = 22
+danio = 28
 vida = 16.0
 vida_huida = 0.0
 
@@ -6263,6 +6266,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.375, -0.14, 0)
 mesh = SubResource("BoxMesh_oa2sn")
 
 [node name="GuiaAbismo" type="Label3D" parent="MurallasYPozoAbismo" unique_id=1179914960]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 183, -21.8, -1.14)
 pixel_size = 0.0065
 modulate = Color(0.85, 0.58, 1, 0.95)
@@ -6326,10 +6330,10 @@ transform = Transform3D(0.4636444, 0, -0.12423314, 0, 0.48, 0, 0.12423314, 0, 0.
 [node name="TituloJefe" type="Label3D" parent="TronoYFaro" unique_id=1987596329]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 149, -21.2, -1.16)
 pixel_size = 0.0085
-modulate = Color(0.95, 0.85, 1, 0.92)
+modulate = Color(0.95, 0.85, 1, 0.5)
 outline_modulate = Color(0.03, 0.03, 0.05, 0.95)
 text = "IV · Trono de la Sombra Madre"
-font_size = 54
+font_size = 30
 outline_size = 10
 
 [node name="ColTronoDer" type="Node3D" parent="TronoYFaro" unique_id=1210088004 instance=ExtResource("11_dx6jh")]
@@ -6422,10 +6426,10 @@ collision_mask = 3
 axis_lock_linear_z = true
 script = ExtResource("20_gn6oy")
 rango_ataque = 2.5
-tiempo_aviso = 1.0
+tiempo_aviso = 0.8
 tiempo_recarga = 2.0
 alcance_golpe = 3.0
-danio = 24
+danio = 32
 vida = 70.0
 vida_huida = 0.0
 orbe_valor = 0
@@ -6752,10 +6756,10 @@ omni_range = 7.5
 [node name="TituloFaro" type="Label3D" parent="TronoYFaro" unique_id=1947977728]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107, -20.2, -1.16)
 pixel_size = 0.0085
-modulate = Color(1, 0.92, 0.6, 0.95)
+modulate = Color(1, 0.92, 0.6, 0.5)
 outline_modulate = Color(0.03, 0.03, 0.05, 0.95)
 text = "El Faro · Luz Eterna"
-font_size = 52
+font_size = 30
 outline_size = 10
 
 [node name="Espectro1" parent="TorresYCampanario" instance=ExtResource("91_espectro")]

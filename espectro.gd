@@ -18,8 +18,8 @@ enum Estado { FLOTAR, ACERCARSE, AVISO, PICADA, SUBIR }
 @export var tiempo_picada = 0.45
 @export var rapidez_subir = 2.5
 @export var tiempo_subir = 1.2
-@export var tiempo_recarga = 0.9
-@export var danio = 14
+@export var tiempo_recarga = 0.75
+@export var danio = 18
 @export var orbe_valor = 35
 const COLOR = Color("#9B5CFF")
 const ROJO = Color("#FF4A3D")
@@ -60,6 +60,7 @@ func _ready():
 	consulta_luz.collide_with_areas = true
 	consulta_luz.collide_with_bodies = false
 	vida_max = vida
+	Estilo.aplicar(modelo, COLOR, Color(0.9, 0.85, 1.0), 0.03, null, null, 1.4)
 	barra = BARRA.instantiate()
 	barra.position = Vector3(0, 0.9, 0)
 	add_child(barra)
