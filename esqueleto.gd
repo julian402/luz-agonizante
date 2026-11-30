@@ -22,9 +22,10 @@ const NOMBRES = {
 const DE_UNA_VEZ = ["Attack", "Hit", "Death", "Scream"]
 
 
-# Bucles, ojos brillantes del color dado y un brillo tenue en los huesos
-# (con el contraste nuevo, sin esto se pierden en lo negro). Se llama en _ready().
-static func preparar(modelo, color_ojos, energia = 8.0, brillo_huesos = 0.35):
+# Bucles, ojos brillantes del color dado y el estilo Dead Cells en los huesos (luz en bandas,
+# borde del color del enemigo y contorno oscuro): asi se leen como siluetas en lo negro.
+# Se llama en _ready().
+static func preparar(modelo, color_ojos, energia = 8.0, brillo_huesos = 0.35, grosor = 0.03):
 	var anim = modelo.get_node_or_null("AnimationPlayer")
 	if anim != null:
 		for n in ["Idle", "Run"]:
@@ -40,13 +41,8 @@ static func preparar(modelo, color_ojos, energia = 8.0, brillo_huesos = 0.35):
 				ojos.emission = color_ojos
 				ojos.emission_energy_multiplier = energia
 				mi.set_surface_override_material(i, ojos)
-			elif mat is StandardMaterial3D and brillo_huesos > 0.0:
-				var huesos = mat.duplicate()
-				huesos.emission_enabled = true
-				huesos.emission = color_ojos.lerp(Color.WHITE, 0.6)
-				huesos.emission_texture = mat.albedo_texture
-				huesos.emission_energy_multiplier = brillo_huesos
-				mi.set_surface_override_material(i, huesos)
+	var es_ojo = func(m): return m is BaseMaterial3D and m.resource_name.begins_with("EyeGlow")
+	Estilo.aplicar(modelo, color_ojos.lerp(Color.WHITE, 0.15), Color(1, 1, 1), grosor, null, es_ojo, 0.6 + brillo_huesos * 2.0)
 
 
 # Pone la animacion (nombre viejo o nuevo) con su rapidez.

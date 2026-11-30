@@ -29,6 +29,8 @@ const ANIM = {
 const EN_BUCLE = ["Idle", "Running_A", "Jump_Idle"]
 # Armas del pack que Ceniza no usa (se queda con las dagas).
 const OCULTAR = ["1H_Crossbow", "2H_Crossbow", "Throwable"]
+const TEXTURA_CENIZA = preload("res://Assets/Personajes/Ceniza/ceniza_dc.png")
+const BRASA = Color("#FF9A3C")
 
 # Enchufes: otros scripts (las acciones del juego) cambian estas tres variables.
 var multiplicador = 1.0     # 1 = rapidez normal, 0.5 = la mitad, 0 = quieto
@@ -68,6 +70,46 @@ func _ready():
 		var arma = $Modelo.find_child(n, true, false)
 		if arma != null:
 			arma.visible = false
+	# Estilo Dead Cells: capa indigo, luz en bandas, borde de brasa y contorno oscuro.
+	Estilo.aplicar($Modelo, BRASA, Color.WHITE, 0.02, TEXTURA_CENIZA)
+	_llama_en_la_cabeza()
+
+
+# Brasas que suben de la capucha: Ceniza lleva la ultima llama (como la cabeza de fuego de Dead Cells).
+# Van en Ceniza (no en el hueso de la cabeza) para no heredar la escala del esqueleto del modelo.
+func _llama_en_la_cabeza():
+	var p = CPUParticles3D.new()
+	p.amount = 22
+	p.lifetime = 0.7
+	p.local_coords = false
+	p.direction = Vector3.UP
+	p.spread = 18.0
+	p.gravity = Vector3(0, 1.5, 0)
+	p.initial_velocity_min = 0.4
+	p.initial_velocity_max = 0.9
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.1
+	p.scale_amount_min = 0.6
+	p.scale_amount_max = 1.5
+	var curva = Curve.new()
+	curva.add_point(Vector2(0, 1))
+	curva.add_point(Vector2(1, 0))
+	p.scale_amount_curve = curva
+	var grad = Gradient.new()
+	grad.set_color(0, Color(1.0, 0.85, 0.4, 1))
+	grad.set_color(1, Color(1.0, 0.3, 0.05, 0))
+	p.color_ramp = grad
+	var m = StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.vertex_color_use_as_albedo = true
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	var q = QuadMesh.new()
+	q.size = Vector2(0.1, 0.1)
+	q.material = m
+	p.mesh = q
+	add_child(p)
+	p.position = Vector3(0, 1.75, 0)   # arriba de la capucha
 
 
 func _physics_process(delta):
@@ -137,6 +179,7 @@ func _physics_process(delta):
 	move_and_slide()
 	if prueba == 0:
 		global_position.z = 0.0
+	_resbalar_del_borde(delta)
 	var antes = estado
 	estado = elegir_estado()
 	altura = ALTURA[estado]
@@ -144,6 +187,36 @@ func _physics_process(delta):
 		print("estado ", Estado.keys()[estado], " · salto de ", altura, " m")
 	animar()
 	_prueba()
+
+
+# Al borde de un piso la capsula se apoya solo con la curva y Ceniza parecia flotar en el aire.
+# Si bajo el centro no hay piso, se la empuja hacia afuera hasta que cae.
+const RESBALAR = 3.0   # m/s
+var consulta_borde: PhysicsRayQueryParameters3D
+
+
+func _hay_piso(dx) -> bool:
+	if consulta_borde == null:
+		consulta_borde = PhysicsRayQueryParameters3D.create(Vector3.ZERO, Vector3.ZERO)
+		consulta_borde.exclude = [get_rid()]
+	consulta_borde.collision_mask = collision_mask
+	consulta_borde.from = global_position + Vector3(dx, 0.3, 0)
+	consulta_borde.to = global_position + Vector3(dx, -0.2, 0)
+	return not get_world_3d().direct_space_state.intersect_ray(consulta_borde).is_empty()
+
+
+func _resbalar_del_borde(delta):
+	if not is_on_floor() or velocity.y > 0.05 or _hay_piso(0.0):
+		return
+	var lado = 0.0
+	if _hay_piso(-0.3):
+		lado = 1.0      # el piso esta a la izquierda: cae por la derecha
+	elif _hay_piso(0.3):
+		lado = -1.0
+	if lado != 0.0:
+		var antes = global_position
+		move_and_collide(Vector3(lado * RESBALAR * delta, 0, 0))
+		global_position.z = antes.z
 
 
 func _sobre_plataforma() -> bool:

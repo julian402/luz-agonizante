@@ -50,7 +50,7 @@ func _ready():
 		add_to_group("meta")   # el mapa lo marca con una estrella
 		# El jefe es mas grande que los demas Colosos.
 		$Modelo.scale *= 1.35
-	Esqueleto.preparar($Modelo, COLOR, 9.0)
+	Esqueleto.preparar($Modelo, COLOR, 9.0, 0.35, 0.045)
 	jugador = get_tree().get_first_node_in_group("jugador")
 	origen_x = global_position.x
 	set_collision_mask_value(1, true)
