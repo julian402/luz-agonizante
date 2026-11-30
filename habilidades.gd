@@ -1,14 +1,14 @@
 extends Control
 
-# Barra de habilidades abajo a la izquierda del HUD.
+# Barra de habilidades abajo a la izquierda del HUD (debajo de la vida, como en Dead Cells).
 # Solo mira los nodos de Ceniza y los dibuja: combo, doble salto, esquiva y estallido.
 
 const DORADO = Color("#F2C14E")
 const GRIS = Color(1, 1, 1, 0.18)
 const BLANCO = Color(1, 1, 1, 0.95)
-const ANCHO = 150.0
-const ALTO = 62.0
-const SEPARACION = 10.0
+const ANCHO = 118.0
+const ALTO = 54.0
+const SEPARACION = 8.0
 
 var pj = null
 var apuntar = null
@@ -56,13 +56,13 @@ func _draw():
 		var c = (BLANCO if i == 2 else DORADO) if lleno else GRIS
 		if i == 2 and combo == 2:
 			c = Color(1, 1, 1, 0.45 + 0.4 * sin(tiempo * 14.0))   # el proximo es el remate
-		_pip(Vector2(x + 22 + i * 26, y + 44), 8.0 if i == 2 else 6.5, c)
+		_pip(Vector2(x + 22 + i * 26, y + 38), 8.0 if i == 2 else 6.5, c)
 	x += ANCHO + SEPARACION
 	# Salto: 2 bolitas, se gastan en el aire.
 	var quedan = 2 if pj.is_on_floor() else maxi(0, 2 - maxi(pj.saltos, 1))
-	_tarjeta(Vector2(x, y), "SALTO x2", "ESPACIO", false)
+	_tarjeta(Vector2(x, y), "SALTO x2", "ESP", false)
 	for i in 2:
-		_pip(Vector2(x + 22 + i * 26, y + 44), 6.5, Color("#9FC7FF") if i < quedan else GRIS)
+		_pip(Vector2(x + 22 + i * 26, y + 38), 6.5, Color("#9FC7FF") if i < quedan else GRIS)
 	x += ANCHO + SEPARACION
 	# Esquiva: barra que se llena en la recarga.
 	var carga = 1.0
@@ -72,7 +72,7 @@ func _draw():
 		elif esquivar.estado == 2:
 			carga = clampf(1.0 - esquivar.tiempo / maxf(esquivar.recarga, 0.01), 0.0, 1.0)
 	_tarjeta(Vector2(x, y), "ESQUIVA", "SHIFT", false)
-	_barra(Vector2(x + 12, y + 38), carga, Color("#9FC7FF") if carga >= 1.0 else Color(0.6, 0.7, 0.9, 0.6))
+	_barra(Vector2(x + 12, y + 34), carga, Color("#9FC7FF") if carga >= 1.0 else Color(0.6, 0.7, 0.9, 0.6))
 	x += ANCHO + SEPARACION
 	# Estallido: se carga pegando; lleno brilla y late.
 	if poder != null:
@@ -82,14 +82,14 @@ func _draw():
 		var color = DORADO if listo else Color(0.95, 0.75, 0.3, 0.75)
 		if listo:
 			color = color.lerp(Color.WHITE, 0.35 + 0.35 * sin(tiempo * 8.0))
-		_barra(Vector2(x + 12, y + 38), parte, color)
+		_barra(Vector2(x + 12, y + 34), parte, color)
 		if listo:
-			draw_string(fuente, Vector2(x, y - 6), "¡LISTO!", HORIZONTAL_ALIGNMENT_CENTER, ANCHO, 16, DORADO)
+			draw_string(fuente, Vector2(x + ANCHO + 8, y + 36), "¡LISTO!", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, DORADO)
 
 
 func _tarjeta(p, titulo, tecla, resaltada):
 	draw_style_box(panel_listo if resaltada else panel, Rect2(p, Vector2(ANCHO, ALTO)))
-	draw_string(fuente, p + Vector2(12, 22), titulo, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, 0.9))
+	draw_string(fuente, p + Vector2(10, 21), titulo, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.9))
 	# La tecla en una cajita a la derecha.
 	var ancho_tecla = fuente.get_string_size(tecla, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 10
 	var caja = Rect2(p + Vector2(ANCHO - ancho_tecla - 8, 8), Vector2(ancho_tecla, 18))

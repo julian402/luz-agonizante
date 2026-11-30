@@ -79,7 +79,7 @@ var aviso_caja = PanelContainer.new()
 var ultimo_texto = ""
 var ultima_base = ""
 var sin_avance = 0.0                       # segundos sin que cambie el objetivo
-const RECORDAR_CADA = 45.0
+const RECORDAR_CADA = 90.0
 var nombre_jefe = Label.new()
 
 
@@ -269,7 +269,7 @@ func mostrar_aviso(titulo_aviso = "OBJETIVO"):
 	var t = create_tween()
 	t.tween_property(aviso_caja, "modulate:a", 1.0, 0.25)
 	t.parallel().tween_property(aviso_caja, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	t.tween_interval(3.0)
+	t.tween_interval(2.2)
 	t.tween_property(aviso_caja, "modulate:a", 0.0, 0.5)
 	t.tween_callback(func(): aviso_caja.visible = false)
 
@@ -400,7 +400,7 @@ func _armar_interfaz():
 		l.add_theme_color_override("font_outline_color", Color.BLACK)
 		l.add_theme_constant_override("outline_size", maxi(6, tam / 5))
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# Recuadro del objetivo, arriba a la izquierda debajo de la zona: fondo oscuro y borde dorado.
+	# Recuadro del objetivo, arriba a la izquierda (la vida y la zona van abajo): fondo oscuro y borde dorado.
 	var estilo = StyleBoxFlat.new()
 	estilo.bg_color = Color(0.03, 0.02, 0.06, 0.72)
 	estilo.border_color = DORADO
@@ -415,22 +415,22 @@ func _armar_interfaz():
 	estilo.content_margin_top = 6
 	estilo.content_margin_bottom = 8
 	caja_objetivo.add_theme_stylebox_override("panel", estilo)
-	caja_objetivo.position = Vector2(14, 92)
+	caja_objetivo.position = Vector2(20, 20)
 	caja_objetivo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var col = VBoxContainer.new()
 	col.add_theme_constant_override("separation", 2)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caja_objetivo.add_child(col)
-	fuente_bonita.call(panel_etapa, 16, DORADO)
-	fuente_bonita.call(panel_objetivo, 22, Color.WHITE)
+	fuente_bonita.call(panel_etapa, 14, DORADO)
+	fuente_bonita.call(panel_objetivo, 19, Color.WHITE)
 	col.add_child(panel_etapa)
 	col.add_child(panel_objetivo)
 	capa.add_child(caja_objetivo)
 	# Aviso grande arriba al centro, en una franja oscura para que se lea sobre cualquier fondo.
 	var fila = CenterContainer.new()
 	fila.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	fila.anchor_top = 0.3
-	fila.anchor_bottom = 0.3
+	fila.anchor_top = 0.2
+	fila.anchor_bottom = 0.2
 	fila.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	capa.add_child(fila)
 	var estilo_aviso = StyleBoxFlat.new()
@@ -451,7 +451,7 @@ func _armar_interfaz():
 	var col_aviso = VBoxContainer.new()
 	col_aviso.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	aviso_caja.add_child(col_aviso)
-	for par in [[aviso, 24, DORADO], [aviso_txt, 32, Color.WHITE]]:
+	for par in [[aviso, 18, DORADO], [aviso_txt, 26, Color.WHITE]]:
 		fuente_bonita.call(par[0], par[1], par[2])
 		par[0].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		col_aviso.add_child(par[0])
@@ -479,7 +479,7 @@ func _armar_interfaz():
 	saltar_txt.position = Vector2(-170, -55)
 	saltar_txt.modulate.a = 0.0
 	capa.add_child(saltar_txt)
-	# Barra del jefe arriba al centro.
+	# Barra del jefe arriba al centro (como en Dead Cells).
 	var fondo = StyleBoxFlat.new()
 	fondo.bg_color = Color(0.05, 0.03, 0.05, 0.9)
 	fondo.set_border_width_all(2)
@@ -491,17 +491,17 @@ func _armar_interfaz():
 	barra_jefe.add_theme_stylebox_override("background", fondo)
 	barra_jefe.add_theme_stylebox_override("fill", relleno)
 	barra_jefe.show_percentage = false
-	barra_jefe.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	barra_jefe.size = Vector2(560, 20)
-	barra_jefe.position = Vector2(-280, -128)
+	barra_jefe.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	barra_jefe.size = Vector2(560, 18)
+	barra_jefe.position = Vector2(-280, 46)
 	barra_jefe.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	barra_jefe.visible = false
 	capa.add_child(barra_jefe)
 	fuente_bonita.call(nombre_jefe, 20, Color(1, 0.75, 0.7))
 	nombre_jefe.text = "SOMBRA MADRE"
-	nombre_jefe.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	nombre_jefe.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	nombre_jefe.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nombre_jefe.size = Vector2(560, 26)
-	nombre_jefe.position = Vector2(-280, -156)
+	nombre_jefe.position = Vector2(-280, 16)
 	nombre_jefe.visible = false
 	capa.add_child(nombre_jefe)
