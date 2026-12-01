@@ -7,8 +7,10 @@ extends Node
 @export var cadencia = 0.3
 @export var danio_remate = 4   # daño del 3.er golpe del combo
 # Desde el Personaje ya no es un rayo: es una bola delante de Ceniza (se falla menos).
-@export var radio_golpe = 0.9
-@export var distancia_golpe = 1.1
+# Alcance corto (0.55 + 0.5 = 1.05 m): más corto que el ataque del Carroñero (1.5 m), así que
+# quedarse quieta apretando J no basta: hay que meterse cuando el enemigo termina su golpe.
+@export var radio_golpe = 0.5
+@export var distancia_golpe = 0.55
 # Empujoncito hacia adelante al atacar (m/s) y lo que dura la animación.
 @export var empujon = 2.0
 @export var tiempo_animacion = 0.2
