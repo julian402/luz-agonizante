@@ -31,6 +31,8 @@ const EN_BUCLE = ["Idle", "Running_A", "Jump_Idle"]
 const OCULTAR = ["1H_Crossbow", "2H_Crossbow", "Throwable"]
 const TEXTURA_CENIZA = preload("res://Assets/Personajes/Ceniza/ceniza_dc.png")
 const BRASA = Color("#FF9A3C")
+const PROPORCIONES = preload("res://proporciones.gd")
+const BUFANDA = preload("res://bufanda.gd")
 
 # Enchufes: otros scripts (las acciones del juego) cambian estas tres variables.
 var multiplicador = 1.0     # 1 = rapidez normal, 0.5 = la mitad, 0 = quieto
@@ -49,6 +51,13 @@ var plataforma_soltada = null    # la tabla de la que se bajó con abajo + salta
 const AYUDA_SUBIR = 1.0          # si el tope de la tabla queda hasta 1 m sobre los pies, sube a ella
 var consulta_plataforma = PhysicsShapeQueryParameters3D.new()
 var consulta_suelo: PhysicsRayQueryParameters3D
+var esqueleto: Skeleton3D
+var hueso_cabeza = -1
+var pose_cabeza = Transform3D.IDENTITY
+var dagas = []          # materiales de las dagas (brillan al atacar)
+var brillo = 0.0
+var llama: CPUParticles3D
+var luz_llama: OmniLight3D
 
 
 func _ready():
@@ -72,21 +81,73 @@ func _ready():
 			arma.visible = false
 	# Estilo Dead Cells: capa indigo, luz en bandas, borde de brasa y contorno oscuro.
 	Estilo.aplicar($Modelo, BRASA, Color.WHITE, 0.02, TEXTURA_CENIZA)
+	_silueta()
 	_llama_en_la_cabeza()
+	_brillo_de_las_dagas()
+	var b = BUFANDA.new()
+	b.pj = self
+	b.ancla = func(): return _punto_de_la_cabeza(0.05) + Vector3(0, 0, 0.3)   # nuca, por fuera de la capa
+	add_child(b)
 
 
-# Brasas que suben de la capucha: Ceniza lleva la ultima llama (como la cabeza de fuego de Dead Cells).
-# Van en Ceniza (no en el hueso de la cabeza) para no heredar la escala del esqueleto del modelo.
+# Silueta de acción: el modelo más delgado y alto, y proporciones nuevas en el esqueleto
+# (cabeza chica, piernas y brazos largos; ver proporciones.gd).
+func _silueta():
+	$Modelo.transform.basis = Basis.from_scale(Vector3(-0.74, 0.9, -0.74))
+	esqueleto = $Modelo.find_children("*", "Skeleton3D", true, false)[0]
+	var prop = PROPORCIONES.new()
+	esqueleto.add_child(prop)
+	hueso_cabeza = esqueleto.find_bone("head")
+	# la pose de la cabeza ya con las proporciones nuevas (fuera de esta señal se lee la de antes)
+	prop.modification_processed.connect(func(): pose_cabeza = esqueleto.get_bone_global_pose(hueso_cabeza))
+
+
+# Un punto de la cabeza en el mundo: alto = sobre el cuello (en unidades del hueso), atras = hacia la espalda.
+func _punto_de_la_cabeza(alto, atras = 0.0):
+	return esqueleto.global_transform * pose_cabeza * Vector3(0, alto, atras)
+
+
+# Las dagas brillan como brasa al atacar y, más suave, cuando el Estallido está cargado.
+func _brillo_de_las_dagas():
+	for n in ["Knife", "Knife_Offhand"]:
+		var d = $Modelo.find_child(n, true, false)
+		if d == null:
+			continue
+		var m = d.get_surface_override_material(0).duplicate()
+		d.set_surface_override_material(0, m)
+		dagas.append(m)
+
+
+func _actualizar_brillos(delta):
+	var poder = get_node_or_null("Poder")
+	var meta = 0.0
+	if accion.begins_with("attack"):
+		meta = 2.2
+	elif poder != null and poder.listo():
+		meta = 0.9 + 0.3 * sin(Time.get_ticks_msec() * 0.008)
+	brillo = move_toward(brillo, meta, delta * 10.0)
+	for m in dagas:
+		m.set_shader_parameter("emision", Color(1.0, 0.35, 0.05) * brillo)
+		m.set_shader_parameter("tinte", Color.WHITE.lerp(Color(1.0, 0.45, 0.15), clampf(brillo * 0.45, 0.0, 1.0)))
+	if llama != null:
+		llama.global_position = _punto_de_la_cabeza(0.95)
+		var parpadeo = 1.0 + 0.15 * sin(Time.get_ticks_msec() * 0.023) + 0.1 * sin(Time.get_ticks_msec() * 0.051)
+		luz_llama.light_energy = 0.6 * parpadeo
+
+
+# Brasas que suben de la capucha: Ceniza lleva la ultima llama.
+# Van en Ceniza (no en el hueso de la cabeza) para no heredar la escala del esqueleto del modelo;
+# cada cuadro se ponen arriba de la capucha (_actualizar_brillos).
 func _llama_en_la_cabeza():
 	var p = CPUParticles3D.new()
-	p.amount = 22
-	p.lifetime = 0.7
+	p.amount = 40
+	p.lifetime = 0.75
 	p.local_coords = false
 	p.direction = Vector3.UP
 	p.spread = 18.0
 	p.gravity = Vector3(0, 1.5, 0)
 	p.initial_velocity_min = 0.4
-	p.initial_velocity_max = 0.9
+	p.initial_velocity_max = 1.3
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 	p.emission_sphere_radius = 0.1
 	p.scale_amount_min = 0.6
@@ -105,14 +166,21 @@ func _llama_en_la_cabeza():
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	var q = QuadMesh.new()
-	q.size = Vector2(0.1, 0.1)
+	q.size = Vector2(0.16, 0.16)
 	q.material = m
 	p.mesh = q
+	p.top_level = true
 	add_child(p)
-	p.position = Vector3(0, 1.75, 0)   # arriba de la capucha
+	llama = p
+	# una luz chica que parpadea: la llama ilumina la capucha y lo que está cerca
+	luz_llama = OmniLight3D.new()
+	luz_llama.light_color = Color(1.0, 0.55, 0.2)
+	luz_llama.omni_range = 1.6
+	p.add_child(luz_llama)
 
 
 func _physics_process(delta):
+	_actualizar_brillos(delta)
 	soltar_plataforma = maxf(soltar_plataforma - delta, 0.0)
 	reloj_buffer_salto = maxf(reloj_buffer_salto - delta, 0.0)
 
