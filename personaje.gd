@@ -49,6 +49,7 @@ var forma_plataforma = CapsuleShape3D.new()
 var plataformas_ignoradas = {}   # plataformas que el cuerpo está atravesando
 var plataforma_soltada = null    # la tabla de la que se bajó con abajo + saltar
 const AYUDA_SUBIR = 1.0          # si el tope de la tabla queda hasta 1 m sobre los pies, sube a ella
+var enemigos_atravesados = {}
 var consulta_plataforma = PhysicsShapeQueryParameters3D.new()
 var consulta_suelo: PhysicsRayQueryParameters3D
 var esqueleto: Skeleton3D
@@ -244,6 +245,7 @@ func _physics_process(delta):
 	if direction.length() > 0:
 		basis = Basis.looking_at(direction)
 
+	_atravesar_enemigos()
 	move_and_slide()
 	if prueba == 0:
 		global_position.z = 0.0
@@ -255,6 +257,18 @@ func _physics_process(delta):
 		print("estado ", Estado.keys()[estado], " · salto de ", altura, " m")
 	animar()
 	_prueba()
+
+
+# Ceniza y los enemigos no chocan entre si: antes, al saltar mucho o con el empujon de un golpe,
+# Ceniza caia sobre la cabeza de un enemigo y quedaba parada ahi, como volando sobre el piso.
+# Los golpes no cambian: se buscan con consultas aparte, no con el choque de los cuerpos.
+func _atravesar_enemigos():
+	for e in get_tree().get_nodes_in_group("enemigos"):
+		if e is PhysicsBody3D and not enemigos_atravesados.has(e):
+			add_collision_exception_with(e)
+			e.add_collision_exception_with(self)
+			enemigos_atravesados[e] = true
+			e.tree_exited.connect(func(): enemigos_atravesados.erase(e))
 
 
 # Al borde de un piso la capsula se apoya solo con la curva y Ceniza parecia flotar en el aire.
