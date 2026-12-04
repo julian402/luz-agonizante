@@ -12,24 +12,24 @@ const C = 2   # Tipo.CHORRO
 # [tipo, x, y en el aire del pasillo, { opciones }]
 const LISTA = [
 	# --- Etapa 1: Las Tumbas (enseña cada trampa sola) ---
-	[P, 12.0, 1.0, {"ancho": 2.0}],                                   # primeros pinchos: un salto
-	[H, 20.0, -11.0, {"periodo": 2.8}],                               # primera hacha, en la cripta
-	[C, 37.5, -13.0, {"ciclo": 3.6}],                                 # primer chorro
+	[P, 15.36, 1.0, {"ancho": 2.0}],                                  # primeros pinchos: un salto
+	[H, 25.60, -11.0, {"periodo": 2.8}],                              # primera hacha, en la cripta
+	[C, 48.00, -13.0, {"ciclo": 3.6}],                                # primer chorro
 	# --- Etapa 2: Las Catacumbas (combinadas con enemigos) ---
-	[C, 61.0, 1.0, {"ciclo": 3.2, "lanzar": 13.0}],                   # al pie del campanario: tambien impulsa hacia arriba
-	[P, 72.0, 1.0, {"ancho": 3.0, "ciclo": 3.0}],                     # pinchos que salen y entran
-	[H, 108.5, 3.0, {"periodo": 2.4, "fase": 0.25}],                   # entre el paso central y la torre este
-	[C, 71.0, -13.0, {"ciclo": 3.4, "fase": 0.5}],                    # alcantarillas
-	[P, 105.0, -17.0, {"ancho": 2.5}],                                # fondo del pozo de las alcantarillas
+	[C, 78.08, 1.0, {"ciclo": 3.2, "lanzar": 13.0}],                  # al pie del campanario: tambien impulsa hacia arriba
+	[P, 92.16, 1.0, {"ancho": 3.0, "ciclo": 3.0}],                    # pinchos que salen y entran
+	[H, 138.88, 3.0, {"periodo": 2.4, "fase": 0.25}],                 # entre el paso central y la torre este
+	[C, 90.88, -13.0, {"ciclo": 3.4, "fase": 0.5}],                   # alcantarillas
+	[P, 134.40, -17.0, {"ancho": 2.5}],                               # fondo del pozo de las alcantarillas
 	# --- Etapa 3: La Guardia (seguidas, hay que leer los tiempos) ---
-	[H, 135.0, 3.0, {"periodo": 2.2, "fase": 0.5}],
-	[P, 143.5, 1.0, {"ancho": 3.0, "ciclo": 2.6}],                    # bajo el escalon: se puede esquivar por arriba
-	[P, 148.5, -3.0, {"ancho": 2.0}],                                 # en el foso del Guardian
-	[C, 170.5, 1.0, {"ciclo": 3.0, "fase": 0.3}],
-	[H, 176.0, 3.0, {"periodo": 2.0, "amplitud": 45.0}],                # cuida la boca del pozo
+	[H, 172.80, 3.0, {"periodo": 2.2, "fase": 0.5}],
+	[P, 183.68, 1.0, {"ancho": 3.0, "ciclo": 2.6}],                   # bajo el escalon: se puede esquivar por arriba
+	[P, 190.08, -3.0, {"ancho": 2.0}],                                # en el foso del Guardian
+	[C, 218.24, 1.0, {"ciclo": 3.0, "fase": 0.3}],
+	[H, 225.28, 3.0, {"periodo": 2.0, "amplitud": 45.0}],               # cuida la boca del pozo
 	# --- Etapa final: el Trono (chorros a los lados de la Sombra Madre) ---
-	[C, 150.0, -27.0, {"ciclo": 4.0}],
-	[C, 166.0, -27.0, {"ciclo": 4.0, "fase": 0.5}],
+	[C, 192.00, -27.0, {"ciclo": 4.0}],
+	[C, 212.48, -27.0, {"ciclo": 4.0, "fase": 0.5}],
 ]
 
 const DANIO = { P: 12, H: 18, C: 10 }

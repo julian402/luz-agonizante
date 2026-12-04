@@ -22,7 +22,7 @@ const CONTORNO = Color("#0B0912")
 const FONDO = Color(0.03, 0.02, 0.05, 0.92)
 const NIEBLA = Color(0.22, 0.17, 0.36, 0.85)   # celdas recorridas (el aire por donde se camina)
 # Donde va el nombre de cada etapa en el mapa grande (metros).
-const ANCLAS = [Vector2(24, 6), Vector2(88, 15), Vector2(162, 6), Vector2(146, -23)]
+const ANCLAS = [Vector2(30.7, 6), Vector2(112.6, 15), Vector2(207.4, 6), Vector2(186.9, -23)]
 
 var rects = []          # [Rect2 en metros, es_tabla]
 var vistas = {}         # Vector2i -> true
