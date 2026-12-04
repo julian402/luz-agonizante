@@ -1,13 +1,13 @@
 extends Camera3D
 
 @export var objetivo: Node3D
-@export var distancia = Vector3(0, 1.35, 9.2)
-@export var altura_mira = 1.6
+@export var distancia = Vector3(0, 0.72, 11.2)
+@export var altura_mira = 1.80
 @export var adelanto_x = 1.25
 @export var suavizado_x = 5.5
 @export var suavizado_y = 4.5
-@export var limite_min = Vector2(8.0, -26.2)   # x y y minimas
-@export var limite_max = Vector2(196.0, 26.5)   # x y y maximas
+@export var limite_min = Vector2(10.0, -25.8)   # x y y minimas
+@export var limite_max = Vector2(194.0, 26.0)   # x y y maximas
 
 var temblor = 0.0
 var t_temblor = 0.0

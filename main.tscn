@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://pistas_bajar.gd" id="19_pistas"]
 [ext_resource type="Script" path="res://guia_objetivo.gd" id="20_guia"]
 [ext_resource type="Script" path="res://entorno_nivel.gd" id="21_entorno"]
+[ext_resource type="Script" path="res://fondo_parallax.gd" id="22_fondo"]
 [ext_resource type="Script" uid="uid://cf06v2fupkwsx" path="res://golpeado.gd" id="12_golpeado"]
 
 [sub_resource type="ProceduralSkyMaterial" id="CieloMat"]
@@ -137,3 +138,6 @@ script = ExtResource("16_trampas")
 
 [node name="MenuPausa" type="CanvasLayer" parent="."]
 script = ExtResource("17_menu")
+
+[node name="FondoParallax" type="Node3D" parent="."]
+script = ExtResource("22_fondo")

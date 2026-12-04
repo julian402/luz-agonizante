@@ -52,6 +52,7 @@ const AYUDA_SUBIR = 1.0          # si el tope de la tabla queda hasta 1 m sobre 
 var enemigos_atravesados = {}
 var consulta_plataforma = PhysicsShapeQueryParameters3D.new()
 var consulta_suelo: PhysicsRayQueryParameters3D
+var consulta_techo: PhysicsRayQueryParameters3D
 var esqueleto: Skeleton3D
 var hueso_cabeza = -1
 var pose_cabeza = Transform3D.IDENTITY
@@ -68,6 +69,9 @@ var _vel_y_antes := 0.0
 func _ready():
 	if camara == null:
 		camara = get_viewport().get_camera_3d()
+	safe_margin = 0.02
+	floor_snap_length = 0.15
+	floor_max_angle = deg_to_rad(50.0)
 	set_collision_mask_value(1, true)
 	set_collision_mask_value(2, true)
 	forma_plataforma.radius = 0.37
@@ -77,6 +81,8 @@ func _ready():
 	consulta_plataforma.exclude = [get_rid()]
 	consulta_suelo = PhysicsRayQueryParameters3D.create(Vector3.ZERO, Vector3.ZERO, 2)
 	consulta_suelo.exclude = [get_rid()]
+	consulta_techo = PhysicsRayQueryParameters3D.create(Vector3.ZERO, Vector3.ZERO, 1)
+	consulta_techo.exclude = [get_rid()]
 	for n in EN_BUCLE:
 		if anim.has_animation(n):
 			anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
@@ -272,9 +278,9 @@ func _physics_process(delta):
 			_reloj_paso = 0.28
 	else:
 		_reloj_paso = minf(_reloj_paso, 0.08)
+	_resbalar_del_borde(delta)
 	if prueba == 0:
 		global_position.z = 0.0
-	_resbalar_del_borde(delta)
 	estado = elegir_estado()
 	altura = ALTURA[estado]
 	animar()
@@ -371,10 +377,13 @@ func _actualizar_plataformas_ignoradas():
 		if tope <= pies + 0.05:
 			continue
 		dentro[c] = true
-		var encima = global_position.x > caja.position.x - 0.25 and global_position.x < caja.end.x + 0.25
+		var encima = global_position.x > caja.position.x + 0.08 and global_position.x < caja.end.x - 0.08
 		var subir = encima and tope - pies <= AYUDA_SUBIR and velocity.y <= 0.05
 		if subir and soltar_plataforma <= 0.0 and c != plataforma_soltada:
-			velocity.y = sqrt(2.0 * gravedad * (tope - pies + 0.15))
+			consulta_techo.from = Vector3(global_position.x, tope + 0.08, 0.0)
+			consulta_techo.to = Vector3(global_position.x, tope + 1.85, 0.0)
+			if get_world_3d().direct_space_state.intersect_ray(consulta_techo).is_empty():
+				velocity.y = sqrt(2.0 * gravedad * (tope - pies + 0.15))
 	if plataforma_soltada != null and not dentro.has(plataforma_soltada) and soltar_plataforma <= 0.0:
 		plataforma_soltada = null
 	for c in plataformas_ignoradas.keys():

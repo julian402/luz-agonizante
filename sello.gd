@@ -21,7 +21,9 @@ func armar(centro: Vector2, tamano: Vector2):
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var forma = CollisionShape3D.new()
 	var box = BoxShape3D.new()
-	box.size = Vector3(tamano.x, tamano.y, 4.0)
+	var phys_w = maxf(tamano.x, 1.1) if tamano.x < tamano.y else tamano.x
+	var phys_h = maxf(tamano.y, 1.1) if tamano.y < tamano.x else tamano.y
+	box.size = Vector3(phys_w, phys_h, 4.0)
 	forma.shape = box
 	add_child(forma)
 	# Malla: plano brillante y transparente en el plano del juego.
