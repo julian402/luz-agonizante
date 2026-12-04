@@ -82,7 +82,7 @@ radius = 7.0
 
 [sub_resource type="Gradient" id="Gradient_dsy6b"]
 offsets = PackedFloat32Array(0, 0.65, 1)
-colors = PackedColorArray(1, 0.72, 0.25, 0.36, 1, 0.62, 0.18, 0.16, 1, 0.55, 0.15, 0)
+colors = PackedColorArray(1, 0.72, 0.25, 0.24, 1, 0.62, 0.18, 0.1, 1, 0.55, 0.15, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_86xm3"]
 gradient = SubResource("Gradient_dsy6b")
@@ -106,10 +106,10 @@ size = Vector2(8, 2.7)
 transparency = 1
 blend_mode = 1
 shading_mode = 0
-albedo_color = Color(1, 0.8, 0.35, 0.42)
+albedo_color = Color(1, 0.78, 0.35, 0.16)
 
 [sub_resource type="BoxMesh" id="BoxMesh_fjlne"]
-size = Vector3(0.08, 0.03, 2.4)
+size = Vector3(0.05, 0.02, 1.8)
 
 [node name="Antorcha" type="Node3D" unique_id=1374565507 groups=["antorchas"]]
 

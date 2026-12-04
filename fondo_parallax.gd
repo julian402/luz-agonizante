@@ -44,6 +44,12 @@ const BIOMAS = {
 		"tinte_silueta": Color(0.56, 0.82, 0.70, 1.0),
 		"color_niebla": Color(0.03, 0.10, 0.07, 1.0),
 	},
+	"murallas": {
+		"tex": BG_CAMPANARIO,
+		"tinte_bg": Color(0.84, 0.72, 0.96, 1.0),
+		"tinte_silueta": Color(0.76, 0.56, 0.94, 1.0),
+		"color_niebla": Color(0.08, 0.04, 0.14, 1.0),
+	},
 	"trono": {
 		"tex": BG_TRONO,
 		"tinte_bg": Color(0.86, 0.78, 0.82, 1.0),
@@ -133,7 +139,9 @@ func _bioma_en(pos: Vector3) -> Dictionary:
 		return BIOMAS["trono"]
 	if pos.x >= 72.32 and pos.x < 166.4 and pos.y <= -6.0:
 		return BIOMAS["alcantarillas"]
-	if (pos.x >= 58.88 and pos.x < 166.4 and pos.y > 8.0) or (pos.x >= 166.4 and pos.y >= 2.0):
+	if pos.x >= 166.4:
+		return BIOMAS["murallas"]
+	if pos.x >= 58.88 and pos.x < 166.4 and pos.y > 8.0:
 		return BIOMAS["campanario"]
 	return BIOMAS["tumbas"]
 
