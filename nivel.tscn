@@ -65,13 +65,13 @@ size = Vector3(12.8, 72, 3)
 size = Vector3(12.8, 72, 3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_642ta"]
-size = Vector3(61.44, 27.5, 3)
+size = Vector3(61.44, 14.5, 3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hvtkt"]
 size = Vector3(102.4, 5.5, 3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bk4hb"]
-size = Vector3(97.28, 27.5, 3)
+size = Vector3(97.28, 14.5, 3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_2ho4u"]
 size = Vector3(17.92, 28, 3)
@@ -1906,6 +1906,78 @@ size = Vector3(2.2, 0.07, 0.14)
 material = SubResource("StandardMaterial3D_cwevc")
 size = Vector3(2.2, 0.07, 0.14)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_wing_MuroSello1Sup"]
+size = Vector3(4, 13, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wing_TechoMurallaOeste"]
+size = Vector3(14.2, 2, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wing_MuroSello2Sup"]
+size = Vector3(4, 11, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wing_TechoMurallaEste"]
+size = Vector3(41.1, 2, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wing_Atalaya_Esc1"]
+size = Vector3(8, 0.28, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wing_Atalaya_PisoIzq"]
+size = Vector3(14, 0.28, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wing_Atalaya_PuenteCentro"]
+size = Vector3(16, 0.28, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wing_Atalaya_PisoDer"]
+size = Vector3(11.5, 0.28, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wing_Atalaya_Mirador"]
+size = Vector3(16, 0.28, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wing_Aguja_EscIzq"]
+size = Vector3(9, 0.28, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wing_Aguja_EscDer"]
+size = Vector3(9, 0.28, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wing_Aguja_AlaIzq"]
+size = Vector3(14, 0.28, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wing_Aguja_AlaDer"]
+size = Vector3(14, 0.28, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wing_Aguja_Cumbre"]
+size = Vector3(16, 0.28, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wing_PasarelaAlc_Oeste"]
+size = Vector3(17, 0.28, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wing_PasarelaAlc_Centro"]
+size = Vector3(14, 0.28, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wing_PasarelaAlc_Este"]
+size = Vector3(20, 0.28, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wing_Bastion_SubidaIzq"]
+size = Vector3(10, 0.28, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wing_Bastion_SubidaDer"]
+size = Vector3(10, 0.28, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wing_Bastion_TerrazaOeste"]
+size = Vector3(14, 0.28, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wing_Bastion_PuenteAlto"]
+size = Vector3(22, 0.28, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wing_Bastion_TerrazaEste"]
+size = Vector3(20, 0.28, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wing_Bastion_CamaraReliquia"]
+size = Vector3(16, 0.28, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wing_GaleriaTronoCentro"]
+size = Vector3(15, 0.28, 2.8)
+
 [node name="Nivel" type="Node3D" unique_id=1235566437]
 
 [node name="Estructura" type="Node3D" parent="." unique_id=1627202371]
@@ -1925,21 +1997,21 @@ collision_mask = 0
 shape = SubResource("BoxShape3D_74ak7")
 
 [node name="TechoSupIzq" type="StaticBody3D" parent="Estructura" unique_id=42643940]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.72, 22.25, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.72, 28.75, 0)
 collision_mask = 0
 
 [node name="Forma" type="CollisionShape3D" parent="Estructura/TechoSupIzq" unique_id=1365604150]
 shape = SubResource("BoxShape3D_642ta")
 
 [node name="TechoCampanario" type="StaticBody3D" parent="Estructura" unique_id=139786370]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 112.64, 33.25, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 112.64, 38.75, 0)
 collision_mask = 0
 
 [node name="Forma" type="CollisionShape3D" parent="Estructura/TechoCampanario" unique_id=1695128687]
 shape = SubResource("BoxShape3D_hvtkt")
 
 [node name="TechoSupDer" type="StaticBody3D" parent="Estructura" unique_id=1515304393]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 212.48, 22.25, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 212.48, 28.75, 0)
 collision_mask = 0
 
 [node name="Forma" type="CollisionShape3D" parent="Estructura/TechoSupDer" unique_id=162670361]
@@ -2789,6 +2861,60 @@ transform = Transform3D(-1.07744, 0, 0, 0, 1.7460318, 0, 7.35882e-08, 0, -0.4159
 [node name="Bloque8" type="Node3D" parent="Estructura/DivCD_2" unique_id=312420154 instance=ExtResource("1_lymni")]
 transform = Transform3D(1.07744, 0, 0, 0, 1.7460318, 0, 0, 0, 0.41599998, 28.44444, -2.75, -0.22)
 
+[node name="MuroSello1Sup" type="StaticBody3D" parent="Estructura" unique_id=1900000001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.4, 15, 0)
+collision_mask = 0
+
+[node name="Forma" type="CollisionShape3D" parent="Estructura/MuroSello1Sup" unique_id=1900000002]
+shape = SubResource("BoxShape3D_wing_MuroSello1Sup")
+
+[node name="Bloque0" type="Node3D" parent="Estructura/MuroSello1Sup" unique_id=1900000003 instance=ExtResource("2_brci4")]
+transform = Transform3D(0.60606, 0, 0, 0, 4.0625, 0, 0, 0, 0.416, 0, -6.5, -0.22)
+[node name="TechoMurallaOeste" type="StaticBody3D" parent="Estructura" unique_id=1900000004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 170.9, 9.5, 0)
+collision_mask = 0
+
+[node name="Forma" type="CollisionShape3D" parent="Estructura/TechoMurallaOeste" unique_id=1900000005]
+shape = SubResource("BoxShape3D_wing_TechoMurallaOeste")
+
+[node name="Bloque0" type="Node3D" parent="Estructura/TechoMurallaOeste" unique_id=1900000006 instance=ExtResource("2_brci4")]
+transform = Transform3D(1.07576, 0, 0, 0, 0.625, 0, 0, 0, 0.416, -3.55, -1, -0.22)
+
+[node name="Bloque1" type="Node3D" parent="Estructura/TechoMurallaOeste" unique_id=1900000007 instance=ExtResource("2_brci4")]
+transform = Transform3D(-1.07576, 0, 0, 0, 0.625, 0, 0, 0, -0.416, 3.55, -1, -0.22)
+[node name="MuroSello2Sup" type="StaticBody3D" parent="Estructura" unique_id=1900000008]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 165.8, 16, 0)
+collision_mask = 0
+
+[node name="Forma" type="CollisionShape3D" parent="Estructura/MuroSello2Sup" unique_id=1900000009]
+shape = SubResource("BoxShape3D_wing_MuroSello2Sup")
+
+[node name="Bloque0" type="Node3D" parent="Estructura/MuroSello2Sup" unique_id=1900000010 instance=ExtResource("2_brci4")]
+transform = Transform3D(0.60606, 0, 0, 0, 3.4375, 0, 0, 0, 0.416, 0, -5.5, -0.22)
+[node name="TechoMurallaEste" type="StaticBody3D" parent="Estructura" unique_id=1900000011]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 240.55, 9.5, 0)
+collision_mask = 0
+
+[node name="Forma" type="CollisionShape3D" parent="Estructura/TechoMurallaEste" unique_id=1900000012]
+shape = SubResource("BoxShape3D_wing_TechoMurallaEste")
+
+[node name="Bloque0" type="Node3D" parent="Estructura/TechoMurallaEste" unique_id=1900000013 instance=ExtResource("2_brci4")]
+transform = Transform3D(1.03788, 0, 0, 0, 0.625, 0, 0, 0, 0.416, -17.125, -1, -0.22)
+
+[node name="Bloque1" type="Node3D" parent="Estructura/TechoMurallaEste" unique_id=1900000014 instance=ExtResource("2_brci4")]
+transform = Transform3D(-1.03788, 0, 0, 0, 0.625, 0, 0, 0, -0.416, -10.275, -1, -0.22)
+
+[node name="Bloque2" type="Node3D" parent="Estructura/TechoMurallaEste" unique_id=1900000015 instance=ExtResource("2_brci4")]
+transform = Transform3D(1.03788, 0, 0, 0, 0.625, 0, 0, 0, 0.416, -3.425, -1, -0.22)
+
+[node name="Bloque3" type="Node3D" parent="Estructura/TechoMurallaEste" unique_id=1900000016 instance=ExtResource("2_brci4")]
+transform = Transform3D(-1.03788, 0, 0, 0, 0.625, 0, 0, 0, -0.416, 3.425, -1, -0.22)
+
+[node name="Bloque4" type="Node3D" parent="Estructura/TechoMurallaEste" unique_id=1900000017 instance=ExtResource("2_brci4")]
+transform = Transform3D(1.03788, 0, 0, 0, 0.625, 0, 0, 0, 0.416, 10.275, -1, -0.22)
+
+[node name="Bloque5" type="Node3D" parent="Estructura/TechoMurallaEste" unique_id=1900000018 instance=ExtResource("2_brci4")]
+transform = Transform3D(-1.03788, 0, 0, 0, 0.625, 0, 0, 0, -0.416, 17.125, -1, -0.22)
 [node name="Sector1_Celdas" type="Node3D" parent="." unique_id=154843298]
 
 [node name="MarcoPuerta" type="Node3D" parent="Sector1_Celdas" unique_id=1005198661]
@@ -3122,6 +3248,108 @@ transform = Transform3D(0.42, 0, 0, 0, 0.42, 0, 0, 0, 0.42, 49.92, 0, -1.15)
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_xxfww")
 
+[node name="Atalaya_Esc1" type="StaticBody3D" parent="Sector1_Celdas" unique_id=1900000019]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 7.66, 0)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Forma" type="CollisionShape3D" parent="Sector1_Celdas/Atalaya_Esc1" unique_id=1900000020]
+shape = SubResource("BoxShape3D_wing_Atalaya_Esc1")
+
+[node name="Piedra0" type="Node3D" parent="Sector1_Celdas/Atalaya_Esc1" unique_id=1900000021 instance=ExtResource("4_70d74")]
+transform = Transform3D(0.60606, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, -2, -0.36, -0.24)
+
+[node name="Piedra1" type="Node3D" parent="Sector1_Celdas/Atalaya_Esc1" unique_id=1900000022 instance=ExtResource("4_70d74")]
+transform = Transform3D(-0.60606, 0, 0, 0, 1.3157895, 0, 0, 0, -0.24545, 2, -0.36, -0.24)
+[node name="Atalaya_PisoIzq" type="StaticBody3D" parent="Sector1_Celdas" unique_id=1900000023]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 10.46, 0)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Forma" type="CollisionShape3D" parent="Sector1_Celdas/Atalaya_PisoIzq" unique_id=1900000024]
+shape = SubResource("BoxShape3D_wing_Atalaya_PisoIzq")
+
+[node name="Piedra0" type="Node3D" parent="Sector1_Celdas/Atalaya_PisoIzq" unique_id=1900000025 instance=ExtResource("4_70d74")]
+transform = Transform3D(1.06061, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, -3.5, -0.36, -0.24)
+
+[node name="Piedra1" type="Node3D" parent="Sector1_Celdas/Atalaya_PisoIzq" unique_id=1900000026 instance=ExtResource("4_70d74")]
+transform = Transform3D(-1.06061, 0, 0, 0, 1.3157895, 0, 0, 0, -0.24545, 3.5, -0.36, -0.24)
+[node name="Atalaya_PuenteCentro" type="StaticBody3D" parent="Sector1_Celdas" unique_id=1900000027]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 11.26, 0)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Forma" type="CollisionShape3D" parent="Sector1_Celdas/Atalaya_PuenteCentro" unique_id=1900000028]
+shape = SubResource("BoxShape3D_wing_Atalaya_PuenteCentro")
+
+[node name="Piedra0" type="Node3D" parent="Sector1_Celdas/Atalaya_PuenteCentro" unique_id=1900000029 instance=ExtResource("4_70d74")]
+transform = Transform3D(0.80808, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, -5.33333, -0.36, -0.24)
+
+[node name="Piedra1" type="Node3D" parent="Sector1_Celdas/Atalaya_PuenteCentro" unique_id=1900000030 instance=ExtResource("4_70d74")]
+transform = Transform3D(-0.80808, 0, 0, 0, 1.3157895, 0, 0, 0, -0.24545, 0, -0.36, -0.24)
+
+[node name="Piedra2" type="Node3D" parent="Sector1_Celdas/Atalaya_PuenteCentro" unique_id=1900000031 instance=ExtResource("4_70d74")]
+transform = Transform3D(0.80808, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, 5.33333, -0.36, -0.24)
+[node name="Atalaya_PisoDer" type="StaticBody3D" parent="Sector1_Celdas" unique_id=1900000032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.75, 10.06, 0)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Forma" type="CollisionShape3D" parent="Sector1_Celdas/Atalaya_PisoDer" unique_id=1900000033]
+shape = SubResource("BoxShape3D_wing_Atalaya_PisoDer")
+
+[node name="Piedra0" type="Node3D" parent="Sector1_Celdas/Atalaya_PisoDer" unique_id=1900000034 instance=ExtResource("4_70d74")]
+transform = Transform3D(0.87121, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, -2.875, -0.36, -0.24)
+
+[node name="Piedra1" type="Node3D" parent="Sector1_Celdas/Atalaya_PisoDer" unique_id=1900000035 instance=ExtResource("4_70d74")]
+transform = Transform3D(-0.87121, 0, 0, 0, 1.3157895, 0, 0, 0, -0.24545, 2.875, -0.36, -0.24)
+[node name="Atalaya_Mirador" type="StaticBody3D" parent="Sector1_Celdas" unique_id=1900000036]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 13.86, 0)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Forma" type="CollisionShape3D" parent="Sector1_Celdas/Atalaya_Mirador" unique_id=1900000037]
+shape = SubResource("BoxShape3D_wing_Atalaya_Mirador")
+
+[node name="Piedra0" type="Node3D" parent="Sector1_Celdas/Atalaya_Mirador" unique_id=1900000038 instance=ExtResource("4_70d74")]
+transform = Transform3D(0.80808, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, -5.33333, -0.36, -0.24)
+
+[node name="Piedra1" type="Node3D" parent="Sector1_Celdas/Atalaya_Mirador" unique_id=1900000039 instance=ExtResource("4_70d74")]
+transform = Transform3D(-0.80808, 0, 0, 0, 1.3157895, 0, 0, 0, -0.24545, 0, -0.36, -0.24)
+
+[node name="Piedra2" type="Node3D" parent="Sector1_Celdas/Atalaya_Mirador" unique_id=1900000040 instance=ExtResource("4_70d74")]
+transform = Transform3D(0.80808, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, 5.33333, -0.36, -0.24)
+[node name="CarroneroAtalaya" type="CharacterBody3D" parent="Sector1_Celdas" unique_id=1900000041 instance=ExtResource("13_mccv8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 11.4, 0)
+collision_mask = 3
+axis_lock_linear_z = true
+script = ExtResource("14_73rtw")
+[node name="EspectroAtalaya" type="CharacterBody3D" parent="Sector1_Celdas" unique_id=1900000042 groups=["enemigos"] instance=ExtResource("91_espectro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 14.8, 0)
+collision_layer = 4
+collision_mask = 3
+motion_mode = 1
+script = ExtResource("32_xnk2n")
+[node name="AntorchaAtalaya1" type="Node3D" parent="Sector1_Celdas" unique_id=1900000043 groups=["antorchas"] instance=ExtResource("10_s0qon")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 10.6, 0)
+[node name="AntorchaAtalaya2" type="Node3D" parent="Sector1_Celdas" unique_id=1900000044 groups=["antorchas"] instance=ExtResource("10_s0qon")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, 10.2, 0)
+[node name="OrbeAtalaya1" type="Area3D" parent="Sector1_Celdas" unique_id=1900000045 instance=ExtResource("15_ht447")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 15, 0)
+script = ExtResource("16_udkns")
+valor = 35
+[node name="OrbeAtalaya2" type="Area3D" parent="Sector1_Celdas" unique_id=1900000046 instance=ExtResource("15_ht447")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.5, 11.2, 0)
+script = ExtResource("16_udkns")
+valor = 35
+[node name="PilarAtalaya1" type="Node3D" parent="Sector1_Celdas" unique_id=1900000047 instance=ExtResource("29_a8wvi")]
+transform = Transform3D(0.42, 0, 0, 0, 0.85, 0, 0, 0, 0.42, 12, 10.6, -1.3)
+[node name="PilarAtalaya2" type="Node3D" parent="Sector1_Celdas" unique_id=1900000048 instance=ExtResource("29_a8wvi")]
+transform = Transform3D(0.42, 0, 0, 0, 0.85, 0, 0, 0, 0.42, 47, 10.2, -1.3)
+[node name="PilarAtalayaMirador" type="Node3D" parent="Sector1_Celdas" unique_id=1900000049 instance=ExtResource("29_a8wvi")]
+transform = Transform3D(0.42, 0, 0, 0, 0.85, 0, 0, 0, 0.42, 22, 14, -1.3)
+[node name="AltarAtalaya" type="Node3D" parent="Sector1_Celdas" unique_id=1900000050 instance=ExtResource("41_2hbxn")]
+transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 10, 10.6, -1.25)
 [node name="TorresYCampanario" type="Node3D" parent="." unique_id=748149474]
 
 [node name="ColTorreOesteIzq" type="Node3D" parent="TorresYCampanario" unique_id=603516106 instance=ExtResource("11_dx6jh")]
@@ -3844,6 +4072,101 @@ transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, 143.36, 25, -0.95)
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_0vlvh")
 
+[node name="Aguja_EscIzq" type="StaticBody3D" parent="TorresYCampanario" unique_id=1900000051]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.5, 24.46, 0)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Forma" type="CollisionShape3D" parent="TorresYCampanario/Aguja_EscIzq" unique_id=1900000052]
+shape = SubResource("BoxShape3D_wing_Aguja_EscIzq")
+
+[node name="Piedra0" type="Node3D" parent="TorresYCampanario/Aguja_EscIzq" unique_id=1900000053 instance=ExtResource("4_70d74")]
+transform = Transform3D(0.68182, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, -2.25, -0.36, -0.24)
+
+[node name="Piedra1" type="Node3D" parent="TorresYCampanario/Aguja_EscIzq" unique_id=1900000054 instance=ExtResource("4_70d74")]
+transform = Transform3D(-0.68182, 0, 0, 0, 1.3157895, 0, 0, 0, -0.24545, 2.25, -0.36, -0.24)
+[node name="Aguja_EscDer" type="StaticBody3D" parent="TorresYCampanario" unique_id=1900000055]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 135.5, 24.46, 0)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Forma" type="CollisionShape3D" parent="TorresYCampanario/Aguja_EscDer" unique_id=1900000056]
+shape = SubResource("BoxShape3D_wing_Aguja_EscDer")
+
+[node name="Piedra0" type="Node3D" parent="TorresYCampanario/Aguja_EscDer" unique_id=1900000057 instance=ExtResource("4_70d74")]
+transform = Transform3D(0.68182, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, -2.25, -0.36, -0.24)
+
+[node name="Piedra1" type="Node3D" parent="TorresYCampanario/Aguja_EscDer" unique_id=1900000058 instance=ExtResource("4_70d74")]
+transform = Transform3D(-0.68182, 0, 0, 0, 1.3157895, 0, 0, 0, -0.24545, 2.25, -0.36, -0.24)
+[node name="Aguja_AlaIzq" type="StaticBody3D" parent="TorresYCampanario" unique_id=1900000059]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97, 27.06, 0)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Forma" type="CollisionShape3D" parent="TorresYCampanario/Aguja_AlaIzq" unique_id=1900000060]
+shape = SubResource("BoxShape3D_wing_Aguja_AlaIzq")
+
+[node name="Piedra0" type="Node3D" parent="TorresYCampanario/Aguja_AlaIzq" unique_id=1900000061 instance=ExtResource("4_70d74")]
+transform = Transform3D(1.06061, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, -3.5, -0.36, -0.24)
+
+[node name="Piedra1" type="Node3D" parent="TorresYCampanario/Aguja_AlaIzq" unique_id=1900000062 instance=ExtResource("4_70d74")]
+transform = Transform3D(-1.06061, 0, 0, 0, 1.3157895, 0, 0, 0, -0.24545, 3.5, -0.36, -0.24)
+[node name="Aguja_AlaDer" type="StaticBody3D" parent="TorresYCampanario" unique_id=1900000063]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 127, 27.06, 0)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Forma" type="CollisionShape3D" parent="TorresYCampanario/Aguja_AlaDer" unique_id=1900000064]
+shape = SubResource("BoxShape3D_wing_Aguja_AlaDer")
+
+[node name="Piedra0" type="Node3D" parent="TorresYCampanario/Aguja_AlaDer" unique_id=1900000065 instance=ExtResource("4_70d74")]
+transform = Transform3D(1.06061, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, -3.5, -0.36, -0.24)
+
+[node name="Piedra1" type="Node3D" parent="TorresYCampanario/Aguja_AlaDer" unique_id=1900000066 instance=ExtResource("4_70d74")]
+transform = Transform3D(-1.06061, 0, 0, 0, 1.3157895, 0, 0, 0, -0.24545, 3.5, -0.36, -0.24)
+[node name="Aguja_Cumbre" type="StaticBody3D" parent="TorresYCampanario" unique_id=1900000067]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 112, 29.66, 0)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Forma" type="CollisionShape3D" parent="TorresYCampanario/Aguja_Cumbre" unique_id=1900000068]
+shape = SubResource("BoxShape3D_wing_Aguja_Cumbre")
+
+[node name="Piedra0" type="Node3D" parent="TorresYCampanario/Aguja_Cumbre" unique_id=1900000069 instance=ExtResource("4_70d74")]
+transform = Transform3D(0.80808, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, -5.33333, -0.36, -0.24)
+
+[node name="Piedra1" type="Node3D" parent="TorresYCampanario/Aguja_Cumbre" unique_id=1900000070 instance=ExtResource("4_70d74")]
+transform = Transform3D(-0.80808, 0, 0, 0, 1.3157895, 0, 0, 0, -0.24545, 0, -0.36, -0.24)
+
+[node name="Piedra2" type="Node3D" parent="TorresYCampanario/Aguja_Cumbre" unique_id=1900000071 instance=ExtResource("4_70d74")]
+transform = Transform3D(0.80808, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, 5.33333, -0.36, -0.24)
+[node name="EscupidorAguja" type="CharacterBody3D" parent="TorresYCampanario" unique_id=1900000072 groups=["enemigos"] instance=ExtResource("90_escupidor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 112, 29.8, 0)
+collision_mask = 3
+axis_lock_linear_z = true
+script = ExtResource("40_bk4hb")
+[node name="EspectroAguja" type="CharacterBody3D" parent="TorresYCampanario" unique_id=1900000073 groups=["enemigos"] instance=ExtResource("91_espectro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97, 29.8, 0)
+collision_layer = 4
+collision_mask = 3
+motion_mode = 1
+script = ExtResource("32_xnk2n")
+[node name="AntorchaAgujaIzq" type="Node3D" parent="TorresYCampanario" unique_id=1900000074 groups=["antorchas"] instance=ExtResource("10_s0qon")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 94, 27.2, 0)
+[node name="AntorchaAgujaDer" type="Node3D" parent="TorresYCampanario" unique_id=1900000075 groups=["antorchas"] instance=ExtResource("10_s0qon")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 130, 27.2, 0)
+[node name="OrbeAguja1" type="Area3D" parent="TorresYCampanario" unique_id=1900000076 instance=ExtResource("15_ht447")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 112, 30.8, 0)
+script = ExtResource("16_udkns")
+valor = 40
+[node name="OrbeAguja2" type="Area3D" parent="TorresYCampanario" unique_id=1900000077 instance=ExtResource("15_ht447")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 127, 28.2, 0)
+script = ExtResource("16_udkns")
+valor = 40
+[node name="PilarAgujaIzq" type="Node3D" parent="TorresYCampanario" unique_id=1900000078 instance=ExtResource("22_882k0")]
+transform = Transform3D(0.48, 0, 0, 0, 0.95, 0, 0, 0, 0.48, 106, 29.8, -1.35)
+[node name="PilarAgujaDer" type="Node3D" parent="TorresYCampanario" unique_id=1900000079 instance=ExtResource("22_882k0")]
+transform = Transform3D(0.48, 0, 0, 0, 0.95, 0, 0, 0, 0.48, 118, 29.8, -1.35)
 [node name="CriptaOscura" type="Node3D" parent="." unique_id=1372403701]
 
 [node name="Antorcha1" type="Node3D" parent="CriptaOscura" unique_id=172960666 groups=["antorchas"] instance=ExtResource("10_s0qon")]
@@ -4226,6 +4549,74 @@ transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.55, 212.48, -14, -1.15)
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_yiwwi")
 
+[node name="PasarelaAlc_Oeste" type="StaticBody3D" parent="Alcantarillas" unique_id=1900000080]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86.5, -11.54, 0)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Forma" type="CollisionShape3D" parent="Alcantarillas/PasarelaAlc_Oeste" unique_id=1900000081]
+shape = SubResource("BoxShape3D_wing_PasarelaAlc_Oeste")
+
+[node name="Piedra0" type="Node3D" parent="Alcantarillas/PasarelaAlc_Oeste" unique_id=1900000082 instance=ExtResource("4_70d74")]
+transform = Transform3D(0.85859, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, -5.66667, -0.36, -0.24)
+
+[node name="Piedra1" type="Node3D" parent="Alcantarillas/PasarelaAlc_Oeste" unique_id=1900000083 instance=ExtResource("4_70d74")]
+transform = Transform3D(-0.85859, 0, 0, 0, 1.3157895, 0, 0, 0, -0.24545, 0, -0.36, -0.24)
+
+[node name="Piedra2" type="Node3D" parent="Alcantarillas/PasarelaAlc_Oeste" unique_id=1900000084 instance=ExtResource("4_70d74")]
+transform = Transform3D(0.85859, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, 5.66667, -0.36, -0.24)
+[node name="PasarelaAlc_Centro" type="StaticBody3D" parent="Alcantarillas" unique_id=1900000085]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 119, -11.34, 0)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Forma" type="CollisionShape3D" parent="Alcantarillas/PasarelaAlc_Centro" unique_id=1900000086]
+shape = SubResource("BoxShape3D_wing_PasarelaAlc_Centro")
+
+[node name="Piedra0" type="Node3D" parent="Alcantarillas/PasarelaAlc_Centro" unique_id=1900000087 instance=ExtResource("4_70d74")]
+transform = Transform3D(1.06061, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, -3.5, -0.36, -0.24)
+
+[node name="Piedra1" type="Node3D" parent="Alcantarillas/PasarelaAlc_Centro" unique_id=1900000088 instance=ExtResource("4_70d74")]
+transform = Transform3D(-1.06061, 0, 0, 0, 1.3157895, 0, 0, 0, -0.24545, 3.5, -0.36, -0.24)
+[node name="PasarelaAlc_Este" type="StaticBody3D" parent="Alcantarillas" unique_id=1900000089]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 176, -11.54, 0)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Forma" type="CollisionShape3D" parent="Alcantarillas/PasarelaAlc_Este" unique_id=1900000090]
+shape = SubResource("BoxShape3D_wing_PasarelaAlc_Este")
+
+[node name="Piedra0" type="Node3D" parent="Alcantarillas/PasarelaAlc_Este" unique_id=1900000091 instance=ExtResource("4_70d74")]
+transform = Transform3D(1.0101, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, -6.66667, -0.36, -0.24)
+
+[node name="Piedra1" type="Node3D" parent="Alcantarillas/PasarelaAlc_Este" unique_id=1900000092 instance=ExtResource("4_70d74")]
+transform = Transform3D(-1.0101, 0, 0, 0, 1.3157895, 0, 0, 0, -0.24545, 0, -0.36, -0.24)
+
+[node name="Piedra2" type="Node3D" parent="Alcantarillas/PasarelaAlc_Este" unique_id=1900000093 instance=ExtResource("4_70d74")]
+transform = Transform3D(1.0101, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, 6.66667, -0.36, -0.24)
+[node name="CarroneroAlcAlto" type="CharacterBody3D" parent="Alcantarillas" unique_id=1900000094 instance=ExtResource("13_mccv8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86, -11.4, 0)
+collision_mask = 3
+axis_lock_linear_z = true
+script = ExtResource("14_73rtw")
+[node name="EspectroAlc" type="CharacterBody3D" parent="Alcantarillas" unique_id=1900000095 groups=["enemigos"] instance=ExtResource("91_espectro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 176, -8.2, 0)
+collision_layer = 4
+collision_mask = 3
+motion_mode = 1
+script = ExtResource("32_xnk2n")
+[node name="AntorchaAlcAlta1" type="Node3D" parent="Alcantarillas" unique_id=1900000096 groups=["antorchas"] instance=ExtResource("10_s0qon")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82, -11.4, 0)
+[node name="AntorchaAlcAlta2" type="Node3D" parent="Alcantarillas" unique_id=1900000097 groups=["antorchas"] instance=ExtResource("10_s0qon")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 176, -11.4, 0)
+[node name="OrbeAlcAlto1" type="Area3D" parent="Alcantarillas" unique_id=1900000098 instance=ExtResource("15_ht447")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 119, -10.2, 0)
+script = ExtResource("16_udkns")
+valor = 35
+[node name="OrbeAlcAlto2" type="Area3D" parent="Alcantarillas" unique_id=1900000099 instance=ExtResource("15_ht447")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 182, -10.4, 0)
+script = ExtResource("16_udkns")
+valor = 35
 [node name="MurallasYPozoAbismo" type="Node3D" parent="." unique_id=2126266657]
 
 [node name="Antorcha1" type="Node3D" parent="MurallasYPozoAbismo" unique_id=1855010944 groups=["antorchas"] instance=ExtResource("10_s0qon")]
@@ -4764,6 +5155,124 @@ material_override = ExtResource("3_mki3n")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_qprli")
 
+[node name="Bastion_SubidaIzq" type="StaticBody3D" parent="MurallasYPozoAbismo" unique_id=1900000100]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 187, 8.26, 0)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Forma" type="CollisionShape3D" parent="MurallasYPozoAbismo/Bastion_SubidaIzq" unique_id=1900000101]
+shape = SubResource("BoxShape3D_wing_Bastion_SubidaIzq")
+
+[node name="Piedra0" type="Node3D" parent="MurallasYPozoAbismo/Bastion_SubidaIzq" unique_id=1900000102 instance=ExtResource("4_70d74")]
+transform = Transform3D(0.75758, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, -2.5, -0.36, -0.24)
+
+[node name="Piedra1" type="Node3D" parent="MurallasYPozoAbismo/Bastion_SubidaIzq" unique_id=1900000103 instance=ExtResource("4_70d74")]
+transform = Transform3D(-0.75758, 0, 0, 0, 1.3157895, 0, 0, 0, -0.24545, 2.5, -0.36, -0.24)
+[node name="Bastion_SubidaDer" type="StaticBody3D" parent="MurallasYPozoAbismo" unique_id=1900000104]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 211, 8.26, 0)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Forma" type="CollisionShape3D" parent="MurallasYPozoAbismo/Bastion_SubidaDer" unique_id=1900000105]
+shape = SubResource("BoxShape3D_wing_Bastion_SubidaDer")
+
+[node name="Piedra0" type="Node3D" parent="MurallasYPozoAbismo/Bastion_SubidaDer" unique_id=1900000106 instance=ExtResource("4_70d74")]
+transform = Transform3D(0.75758, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, -2.5, -0.36, -0.24)
+
+[node name="Piedra1" type="Node3D" parent="MurallasYPozoAbismo/Bastion_SubidaDer" unique_id=1900000107 instance=ExtResource("4_70d74")]
+transform = Transform3D(-0.75758, 0, 0, 0, 1.3157895, 0, 0, 0, -0.24545, 2.5, -0.36, -0.24)
+[node name="Bastion_TerrazaOeste" type="StaticBody3D" parent="MurallasYPozoAbismo" unique_id=1900000108]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 179, 10.86, 0)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Forma" type="CollisionShape3D" parent="MurallasYPozoAbismo/Bastion_TerrazaOeste" unique_id=1900000109]
+shape = SubResource("BoxShape3D_wing_Bastion_TerrazaOeste")
+
+[node name="Piedra0" type="Node3D" parent="MurallasYPozoAbismo/Bastion_TerrazaOeste" unique_id=1900000110 instance=ExtResource("4_70d74")]
+transform = Transform3D(1.06061, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, -3.5, -0.36, -0.24)
+
+[node name="Piedra1" type="Node3D" parent="MurallasYPozoAbismo/Bastion_TerrazaOeste" unique_id=1900000111 instance=ExtResource("4_70d74")]
+transform = Transform3D(-1.06061, 0, 0, 0, 1.3157895, 0, 0, 0, -0.24545, 3.5, -0.36, -0.24)
+[node name="Bastion_PuenteAlto" type="StaticBody3D" parent="MurallasYPozoAbismo" unique_id=1900000112]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 201, 11.46, 0)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Forma" type="CollisionShape3D" parent="MurallasYPozoAbismo/Bastion_PuenteAlto" unique_id=1900000113]
+shape = SubResource("BoxShape3D_wing_Bastion_PuenteAlto")
+
+[node name="Piedra0" type="Node3D" parent="MurallasYPozoAbismo/Bastion_PuenteAlto" unique_id=1900000114 instance=ExtResource("4_70d74")]
+transform = Transform3D(0.83333, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, -8.25, -0.36, -0.24)
+
+[node name="Piedra1" type="Node3D" parent="MurallasYPozoAbismo/Bastion_PuenteAlto" unique_id=1900000115 instance=ExtResource("4_70d74")]
+transform = Transform3D(-0.83333, 0, 0, 0, 1.3157895, 0, 0, 0, -0.24545, -2.75, -0.36, -0.24)
+
+[node name="Piedra2" type="Node3D" parent="MurallasYPozoAbismo/Bastion_PuenteAlto" unique_id=1900000116 instance=ExtResource("4_70d74")]
+transform = Transform3D(0.83333, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, 2.75, -0.36, -0.24)
+
+[node name="Piedra3" type="Node3D" parent="MurallasYPozoAbismo/Bastion_PuenteAlto" unique_id=1900000117 instance=ExtResource("4_70d74")]
+transform = Transform3D(-0.83333, 0, 0, 0, 1.3157895, 0, 0, 0, -0.24545, 8.25, -0.36, -0.24)
+[node name="Bastion_TerrazaEste" type="StaticBody3D" parent="MurallasYPozoAbismo" unique_id=1900000118]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 226, 10.86, 0)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Forma" type="CollisionShape3D" parent="MurallasYPozoAbismo/Bastion_TerrazaEste" unique_id=1900000119]
+shape = SubResource("BoxShape3D_wing_Bastion_TerrazaEste")
+
+[node name="Piedra0" type="Node3D" parent="MurallasYPozoAbismo/Bastion_TerrazaEste" unique_id=1900000120 instance=ExtResource("4_70d74")]
+transform = Transform3D(1.0101, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, -6.66667, -0.36, -0.24)
+
+[node name="Piedra1" type="Node3D" parent="MurallasYPozoAbismo/Bastion_TerrazaEste" unique_id=1900000121 instance=ExtResource("4_70d74")]
+transform = Transform3D(-1.0101, 0, 0, 0, 1.3157895, 0, 0, 0, -0.24545, 0, -0.36, -0.24)
+
+[node name="Piedra2" type="Node3D" parent="MurallasYPozoAbismo/Bastion_TerrazaEste" unique_id=1900000122 instance=ExtResource("4_70d74")]
+transform = Transform3D(1.0101, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, 6.66667, -0.36, -0.24)
+[node name="Bastion_CamaraReliquia" type="StaticBody3D" parent="MurallasYPozoAbismo" unique_id=1900000123]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 230, 13.46, 0)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Forma" type="CollisionShape3D" parent="MurallasYPozoAbismo/Bastion_CamaraReliquia" unique_id=1900000124]
+shape = SubResource("BoxShape3D_wing_Bastion_CamaraReliquia")
+
+[node name="Piedra0" type="Node3D" parent="MurallasYPozoAbismo/Bastion_CamaraReliquia" unique_id=1900000125 instance=ExtResource("4_70d74")]
+transform = Transform3D(0.80808, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, -5.33333, -0.36, -0.24)
+
+[node name="Piedra1" type="Node3D" parent="MurallasYPozoAbismo/Bastion_CamaraReliquia" unique_id=1900000126 instance=ExtResource("4_70d74")]
+transform = Transform3D(-0.80808, 0, 0, 0, 1.3157895, 0, 0, 0, -0.24545, 0, -0.36, -0.24)
+
+[node name="Piedra2" type="Node3D" parent="MurallasYPozoAbismo/Bastion_CamaraReliquia" unique_id=1900000127 instance=ExtResource("4_70d74")]
+transform = Transform3D(0.80808, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, 5.33333, -0.36, -0.24)
+[node name="CarroneroBastion" type="CharacterBody3D" parent="MurallasYPozoAbismo" unique_id=1900000128 instance=ExtResource("13_mccv8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 201, 11.6, 0)
+collision_mask = 3
+axis_lock_linear_z = true
+script = ExtResource("14_73rtw")
+[node name="EspectroBastion" type="CharacterBody3D" parent="MurallasYPozoAbismo" unique_id=1900000129 groups=["enemigos"] instance=ExtResource("91_espectro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 179, 14.6, 0)
+collision_layer = 4
+collision_mask = 3
+motion_mode = 1
+script = ExtResource("32_xnk2n")
+[node name="AntorchaBastion1" type="Node3D" parent="MurallasYPozoAbismo" unique_id=1900000130 groups=["antorchas"] instance=ExtResource("10_s0qon")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 176, 11, 0)
+[node name="AntorchaBastion2" type="Node3D" parent="MurallasYPozoAbismo" unique_id=1900000131 groups=["antorchas"] instance=ExtResource("10_s0qon")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 230, 13.6, 0)
+[node name="OrbeBastion1" type="Area3D" parent="MurallasYPozoAbismo" unique_id=1900000132 instance=ExtResource("15_ht447")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 201, 12.6, 0)
+script = ExtResource("16_udkns")
+valor = 40
+[node name="OrbeBastion2" type="Area3D" parent="MurallasYPozoAbismo" unique_id=1900000133 instance=ExtResource("15_ht447")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 224, 12, 0)
+script = ExtResource("16_udkns")
+valor = 40
+[node name="CofreBastion" type="Node3D" parent="MurallasYPozoAbismo" unique_id=1900000134 instance=ExtResource("21_14cpl")]
+transform = Transform3D(0.4636444, 0, 0.12423314, 0, 0.48, 0, -0.12423314, 0, 0.4636444, 233.5, 13.6, -0.95)
+
+[node name="ChestCover" type="Node3D" parent="MurallasYPozoAbismo/CofreBastion" unique_id=1900000135 instance=ExtResource("18_jppdq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 1.46, 0)
 [node name="TronoYFaro" type="Node3D" parent="." unique_id=1025704505]
 
 [node name="LamparaPreJefe" type="Node3D" parent="TronoYFaro" unique_id=383988830 groups=["antorchas"] instance=ExtResource("28_fcffb")]
@@ -5119,6 +5628,30 @@ transform = Transform3D(0.52, 0, 0, 0, 1.32, 0, 0, 0, 0.52, 146.56, -25.5, -1.35
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_1vu0u")
 
+[node name="GaleriaTronoCentro" type="StaticBody3D" parent="TronoYFaro" unique_id=1900000136]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190.5, -22.94, 0)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Forma" type="CollisionShape3D" parent="TronoYFaro/GaleriaTronoCentro" unique_id=1900000137]
+shape = SubResource("BoxShape3D_wing_GaleriaTronoCentro")
+
+[node name="Piedra0" type="Node3D" parent="TronoYFaro/GaleriaTronoCentro" unique_id=1900000138 instance=ExtResource("4_70d74")]
+transform = Transform3D(0.75758, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, -5, -0.36, -0.24)
+
+[node name="Piedra1" type="Node3D" parent="TronoYFaro/GaleriaTronoCentro" unique_id=1900000139 instance=ExtResource("4_70d74")]
+transform = Transform3D(-0.75758, 0, 0, 0, 1.3157895, 0, 0, 0, -0.24545, 0, -0.36, -0.24)
+
+[node name="Piedra2" type="Node3D" parent="TronoYFaro/GaleriaTronoCentro" unique_id=1900000140 instance=ExtResource("4_70d74")]
+transform = Transform3D(0.75758, 0, 0, 0, 1.3157895, 0, 0, 0, 0.24545, 5, -0.36, -0.24)
+[node name="OrbeGaleriaTrono" type="Area3D" parent="TronoYFaro" unique_id=1900000141 instance=ExtResource("15_ht447")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190.5, -21.8, 0)
+script = ExtResource("16_udkns")
+valor = 50
+[node name="PilarMonTronoIzq" type="Node3D" parent="TronoYFaro" unique_id=1900000142 instance=ExtResource("22_882k0")]
+transform = Transform3D(0.65, 0, 0, 0, 1.45, 0, 0, 0, 0.65, 166, -28, -1.55)
+[node name="PilarMonFaro" type="Node3D" parent="TronoYFaro" unique_id=1900000143 instance=ExtResource("22_882k0")]
+transform = Transform3D(0.65, 0, 0, 0, 1.45, 0, 0, 0, 0.65, 148, -28, -1.55)
 [editable path="Sector1_Celdas/BordeRuinaIzq_Muro"]
 [editable path="Sector1_Celdas/BordeRuinaIzq_Pilar"]
 [editable path="Sector1_Celdas/PilarGaleriaAntorcha"]

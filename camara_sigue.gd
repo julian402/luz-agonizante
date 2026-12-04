@@ -7,7 +7,7 @@ extends Camera3D
 @export var suavizado_x = 5.5
 @export var suavizado_y = 4.5
 @export var limite_min = Vector2(12.8, -25.8)   # x y y minimas
-@export var limite_max = Vector2(248.3, 26.0)   # x y y maximas
+@export var limite_max = Vector2(248.3, 34.0)   # x y y maximas
 
 var temblor = 0.0
 var t_temblor = 0.0
