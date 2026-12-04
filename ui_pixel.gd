@@ -54,10 +54,10 @@ static func panel(tipo: String = "piedra", margen: int = 12) -> StyleBoxTexture:
 		return _panel_cache[clave]
 	var sb := StyleBoxTexture.new()
 	sb.texture = tex("panel_" + tipo_norm)
-	sb.texture_margin_left = 6
-	sb.texture_margin_top = 6
-	sb.texture_margin_right = 6
-	sb.texture_margin_bottom = 6
+	sb.texture_margin_left = 8
+	sb.texture_margin_top = 8
+	sb.texture_margin_right = 8
+	sb.texture_margin_bottom = 8
 	sb.content_margin_left = margen
 	sb.content_margin_top = margen
 	sb.content_margin_right = margen
@@ -72,10 +72,10 @@ static func boton_estilo(estado: String) -> StyleBoxTexture:
 		return _boton_cache[est]
 	var sb := StyleBoxTexture.new()
 	sb.texture = tex("btn_" + est)
-	sb.texture_margin_left = 6
-	sb.texture_margin_top = 6
-	sb.texture_margin_right = 6
-	sb.texture_margin_bottom = 6
+	sb.texture_margin_left = 8
+	sb.texture_margin_top = 8
+	sb.texture_margin_right = 8
+	sb.texture_margin_bottom = 8
 	sb.content_margin_left = 18
 	sb.content_margin_right = 18
 	sb.content_margin_top = 10
@@ -88,10 +88,10 @@ static func barra_fondo() -> StyleBoxTexture:
 	if _barra_fondo_cache == null:
 		var sb := StyleBoxTexture.new()
 		sb.texture = tex("barra_marco")
-		sb.texture_margin_left = 4
-		sb.texture_margin_top = 4
-		sb.texture_margin_right = 4
-		sb.texture_margin_bottom = 4
+		sb.texture_margin_left = 8
+		sb.texture_margin_top = 8
+		sb.texture_margin_right = 8
+		sb.texture_margin_bottom = 8
 		_barra_fondo_cache = sb
 	return _barra_fondo_cache
 
@@ -103,12 +103,23 @@ static func barra_relleno(color: Color) -> StyleBoxTexture:
 	var sb := StyleBoxTexture.new()
 	sb.texture = tex("barra_relleno")
 	sb.modulate_color = color
-	sb.texture_margin_left = 4
-	sb.texture_margin_top = 4
-	sb.texture_margin_right = 4
-	sb.texture_margin_bottom = 4
+	sb.texture_margin_left = 6
+	sb.texture_margin_top = 6
+	sb.texture_margin_right = 6
+	sb.texture_margin_bottom = 6
 	_barra_relleno_cache[clave] = sb
 	return sb
+
+
+static func separador(dorado: bool = true) -> TextureRect:
+	var tr := TextureRect.new()
+	tr.texture = tex("separador_oro" if dorado else "separador_piedra")
+	tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_SCALE
+	tr.custom_minimum_size = Vector2(0, 8)
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return tr
 
 
 static func estilizar_label(label: Label, tam: int, color: Color, sombra: bool = true) -> void:
