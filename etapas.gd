@@ -124,7 +124,7 @@ func _ready():
 # En que etapa queda un punto del mapa.
 func etapa_de(p):
 	if p.y < -19.0:
-		return 3
+		return 3 if p.x >= 122.0 else 0
 	if p.x < 58.88 and p.y > -5.0:
 		return 0
 	if p.x < 72.32 and p.y <= -5.0:

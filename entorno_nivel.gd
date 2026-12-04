@@ -11,16 +11,20 @@ extends Node
 const DORADO := Color("#F2C14E")
 const DIST_PARTICULAS_SQ := 784.0   # 28 m^2
 const SHADER_TERRENO := preload("res://materiales/terreno_bioma.gdshader")
+const PORTAL := preload("res://portal.gd")
 const PUENTES_CRITICOS := ["PuenteCeldas", "PuenteCripta", "PuentePozoCentral", "PuenteMuralla", "PA_Top"]
 const COFRES_SECRETOS := [
 	{"nombre": "CofreBoveda", "mensaje": "¡BÓVEDA SECRETA! +DAÑO Y LUZ"},
 	{"nombre": "CofreBastion", "mensaje": "¡RELIQUIA DEL BASTIÓN! +DAÑO Y LUZ"},
+	{"nombre": "CofreJardin", "mensaje": "¡RELIQUIA DEL JARDÍN! +DAÑO Y LUZ"},
+	{"nombre": "CofreOsario", "mensaje": "¡RELIQUIA DEL OSARIO! +DAÑO Y LUZ"},
 ]
 
 const PREFIJOS_PROPS := [
 	"Pillar", "Fence", "Wall", "Gate", "Altar", "Vase", "Skull", "Moss",
 	"Baranda", "Pilar", "Reja", "Craneo", "Vasija", "Musgo",
 	"MarcoPuerta", "Puerta", "Armadura", "Estandarte", "Plinto",
+	"Dintel", "Escalinata", "PuenteArco", "Tumba", "Pala", "Estatua", "Reliquia", "Moneda",
 ]
 
 const GRUPOS_PROTEGIDOS := [
@@ -28,7 +32,7 @@ const GRUPOS_PROTEGIDOS := [
 ]
 
 const PREFIJOS_PROTEGIDOS := [
-	"Cofre", "Faro", "Orbe", "Lampara", "Antorcha", "Ventana", "Trampa", "Moneda",
+	"Cofre", "Faro", "Orbe", "Lampara", "Antorcha", "Ventana", "Trampa", "Moneda", "Portal",
 ]
 
 const PALETAS := {
@@ -146,6 +150,44 @@ const PALETAS := {
 		"particula": Color(1.0, 0.34, 0.42, 0.65),
 		"particula_dir_y": 0.78,
 	},
+	"jardin": {
+		"clave": "jardin",
+		"nombre": "EL JARDÍN DE LAS TUMBAS",
+		"ambient": Color("#132620"),
+		"fog": Color("#05110E"),
+		"dir_light": Color("#88C8AE"),
+		"toast": Color("#7EE8B8"),
+		"base": Color("#15211D"),
+		"sombra": Color("#080F0D"),
+		"tope": Color("#4E7B64"),
+		"acento": Color("#56C98E"),
+		"emision_acento": 0.14,
+		"pulso": 0.0,
+		"trim": Color("#78B894", 0.84),
+		"prop_tinte": Color("#709A82"),
+		"niebla_bioma": Color(0.03, 0.07, 0.06, 1.0),
+		"particula": Color(0.58, 0.92, 0.74, 0.50),
+		"particula_dir_y": 0.25,
+	},
+	"osario": {
+		"clave": "osario",
+		"nombre": "EL OSARIO PROFUNDO",
+		"ambient": Color("#1A102A"),
+		"fog": Color("#080412"),
+		"dir_light": Color("#A88BE0"),
+		"toast": Color("#C29DFF"),
+		"base": Color("#171124"),
+		"sombra": Color("#090612"),
+		"tope": Color("#5C507E"),
+		"acento": Color("#9E6BFF"),
+		"emision_acento": 0.35,
+		"pulso": 0.7,
+		"trim": Color("#A388E0", 0.85),
+		"prop_tinte": Color("#8070A6"),
+		"niebla_bioma": Color(0.04, 0.02, 0.09, 1.0),
+		"particula": Color(0.68, 0.45, 1.0, 0.55),
+		"particula_dir_y": 0.55,
+	},
 }
 
 var jugador: Node3D = null
@@ -212,6 +254,8 @@ func _ready() -> void:
 			_particulas_bioma.direction = Vector3(0.15, dir_y, 0.0).normalized()
 			_particulas_bioma.gravity = Vector3(0.0, dir_y * 0.25, 0.0)
 
+	_armar_portales()
+
 
 func _process(delta: float) -> void:
 	if jugador == null or not is_instance_valid(jugador):
@@ -259,10 +303,14 @@ func _process(delta: float) -> void:
 		_mostrar_toast(_zona_actual, toast_col)
 
 
-# Clasifica la posicion (x, y) en uno de los 6 biomas conectados con su paleta completa.
+# Clasifica la posicion (x, y) en uno de los 8 biomas conectados con su paleta completa.
 func _paleta_bioma(pos: Vector3) -> Dictionary:
-	if pos.y < -19.0:
+	if pos.y < -19.0 and pos.x >= 122.0:
 		return PALETAS["trono"]
+	if pos.y < -19.0 and pos.x < 122.0:
+		return PALETAS["osario"]
+	if pos.x < 0.0:
+		return PALETAS["jardin"]
 	if pos.x < 72.32 and pos.y <= -5.0:
 		return PALETAS["cripta"]
 	if pos.x >= 72.32 and pos.x < 166.4 and pos.y <= -6.0:
@@ -768,6 +816,14 @@ func _construir_columnas_soporte(raiz: Node3D, space_state: PhysicsDirectSpaceSt
 
 func _construir_haces_y_alcantarillas(raiz: Node3D) -> void:
 	var haces := [
+		# El Jardin de las Tumbas
+		{"n": "HazJardin_0", "p": Vector3(-50.0, 10.5, -2.25), "s": Vector2(3.8, 13.0), "r": -16.0, "k": "jardin", "c": Color(0.66, 0.90, 0.78, 0.19)},
+		{"n": "HazJardin_1", "p": Vector3(-30.0, 9.0, -2.25), "s": Vector2(3.8, 13.0), "r": -16.0, "k": "jardin", "c": Color(0.66, 0.90, 0.78, 0.19)},
+		{"n": "HazJardin_2", "p": Vector3(-12.0, 7.5, -2.25), "s": Vector2(3.8, 13.0), "r": -16.0, "k": "jardin", "c": Color(0.66, 0.90, 0.78, 0.19)},
+		# El Osario Profundo
+		{"n": "HazOsario_0", "p": Vector3(38.0, -27.5, -2.25), "s": Vector2(4.0, 11.5), "r": -16.0, "k": "osario", "c": Color(0.68, 0.42, 0.98, 0.21)},
+		{"n": "HazOsario_1", "p": Vector3(66.0, -27.5, -2.25), "s": Vector2(4.0, 11.5), "r": -16.0, "k": "osario", "c": Color(0.68, 0.42, 0.98, 0.21)},
+		{"n": "HazOsario_2", "p": Vector3(96.0, -27.5, -2.25), "s": Vector2(4.0, 11.5), "r": -16.0, "k": "osario", "c": Color(0.68, 0.42, 0.98, 0.21)},
 		# Las Tumbas / Atalaya
 		{"n": "HazTumbas_0", "p": Vector3(16.0, 6.5, -2.25), "s": Vector2(3.8, 13.0), "r": -16.0, "k": "tumbas", "c": Color(0.86, 0.78, 0.60, 0.20)},
 		{"n": "HazTumbas_1", "p": Vector3(28.0, 11.5, -2.25), "s": Vector2(3.8, 13.0), "r": -16.0, "k": "tumbas", "c": Color(0.86, 0.78, 0.60, 0.20)},
@@ -858,6 +914,8 @@ func _construir_haces_y_alcantarillas(raiz: Node3D) -> void:
 
 func _construir_arcos_y_cadenas(raiz: Node3D, space_state: PhysicsDirectSpaceState3D) -> void:
 	var sondas := [
+		Vector3(-50.0, 8.0, 0.0), Vector3(-26.0, 6.0, 0.0), Vector3(-12.0, 6.0, 0.0),
+		Vector3(40.0, -29.0, 0.0), Vector3(66.0, -29.0, 0.0), Vector3(96.0, -29.0, 0.0),
 		Vector3(12.0, 8.0, 0.0), Vector3(28.0, 12.0, 0.0), Vector3(44.0, 8.0, 0.0),
 		Vector3(22.0, -10.0, 0.0), Vector3(42.0, -10.0, 0.0), Vector3(58.0, -10.0, 0.0),
 		Vector3(98.0, 25.0, 0.0), Vector3(112.0, 25.0, 0.0), Vector3(126.0, 25.0, 0.0),
@@ -1048,3 +1106,81 @@ func _al_tocar_cofre_secreto(cuerpo: Node, nombre: String) -> void:
 		apuntar.danio_remate += 2
 
 	Efectos.numero(nivel, cuerpo.global_position + Vector3(0, 2.2, 0), str(info["mensaje"]), DORADO)
+
+
+func _armar_portales() -> void:
+	if nivel == null:
+		return
+	var tiene_jardin := nivel.find_child("SueloJardin", true, false) != null
+	var tiene_osario := nivel.find_child("SueloOsario", true, false) != null
+
+	var portales_raiz := Node3D.new()
+	portales_raiz.name = "Portales"
+	nivel.add_child(portales_raiz)
+
+	var defs := []
+	if tiene_jardin:
+		defs.append({
+			"nombre": "PortalJardin_Atalaya",
+			"pos": Vector3(-54.0, 8.4, 0.0),
+			"destino": Vector3(13.0, 10.6, 0.0),
+			"etiqueta": "ATALAYA",
+			"c1": Color("#4DE8C2"),
+			"c2": Color("#F2C14E"),
+		})
+		defs.append({
+			"nombre": "PortalAtalaya_Jardin",
+			"pos": Vector3(13.0, 10.6, 0.0),
+			"destino": Vector3(-54.0, 8.4, 0.0),
+			"etiqueta": "JARDIN",
+			"c1": Color("#4DE8C2"),
+			"c2": Color("#F2C14E"),
+		})
+	if tiene_osario:
+		defs.append({
+			"nombre": "PortalCripta_Osario",
+			"pos": Vector3(24.0, -14.0, 0.0),
+			"destino": Vector3(32.0, -32.0, 0.0),
+			"etiqueta": "OSARIO PROFUNDO",
+			"c1": Color("#A855F7"),
+			"c2": Color("#3B0764"),
+		})
+		defs.append({
+			"nombre": "PortalOsario_Cripta",
+			"pos": Vector3(32.0, -32.0, 0.0),
+			"destino": Vector3(24.0, -14.0, 0.0),
+			"etiqueta": "CRIPTA",
+			"c1": Color("#A855F7"),
+			"c2": Color("#3B0764"),
+		})
+		defs.append({
+			"nombre": "PortalOsario_Salida",
+			"pos": Vector3(106.0, -32.0, 0.0),
+			"destino": Vector3(50.0, -14.0, 0.0),
+			"etiqueta": "CRIPTA ESTE",
+			"c1": Color("#A855F7"),
+			"c2": Color("#F2C14E"),
+		})
+
+	defs.append({
+		"nombre": "PortalAguja_Alc",
+		"pos": Vector3(116.0, 29.8, 0.0),
+		"destino": Vector3(119.0, -11.2, 0.0),
+		"etiqueta": "ALCANTARILLAS",
+		"c1": Color("#34D399"),
+		"c2": Color("#064E3B"),
+	})
+	defs.append({
+		"nombre": "PortalAlc_Aguja",
+		"pos": Vector3(119.0, -11.2, 0.0),
+		"destino": Vector3(116.0, 29.8, 0.0),
+		"etiqueta": "AGUJA CAMPANARIO",
+		"c1": Color("#34D399"),
+		"c2": Color("#1E3A8A"),
+	})
+
+	for d in defs:
+		var portal: Node3D = PORTAL.new()
+		portal.name = str(d["nombre"])
+		portales_raiz.add_child(portal)
+		portal.armar(d["pos"], d["destino"], str(d["etiqueta"]), d["c1"], d["c2"])

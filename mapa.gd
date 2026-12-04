@@ -18,6 +18,7 @@ const DORADO = Color("#F2C14E")
 const ROJO = Color("#E8433A")
 const VERDE = Color("#7BD389")
 const MORADO = Color(0.7, 0.5, 1.0)
+const CIAN_PORTAL = Color("#5EEAD4")
 const CONTORNO = Color("#0B0912")
 const FONDO = Color(0.03, 0.02, 0.05, 0.92)
 const NIEBLA = Color(0.22, 0.17, 0.36, 0.85)   # celdas recorridas (el aire por donde se camina)
@@ -28,6 +29,7 @@ var rects = []          # [Rect2 en metros, es_tabla]
 var vistas = {}         # Vector2i -> true
 var piezas = []         # lo que se dibuja: [Rect2, color], se rehace al descubrir algo
 var antorchas = []      # posiciones (Vector2)
+var portales = []       # posiciones (Vector2)
 var boveda = null       # Vector2 o null
 var mundo = Rect2()     # lo que ocupa todo el nivel
 var aire = []           # cuadritos de FINO m donde se puede caminar (Vector2i)
@@ -114,6 +116,7 @@ func leer_nivel():
 	var cofre = nivel.find_child("CofreBoveda", true, false)
 	if cofre != null:
 		boveda = Vector2(cofre.global_position.x, cofre.global_position.y)
+	_recolectar_portales()
 	if etapas == null:
 		etapas = get_tree().get_first_node_in_group("etapas")
 	if not vistas.is_empty() or (etapas != null):
@@ -121,10 +124,19 @@ func leer_nivel():
 	print("mapa: ", rects.size(), " piezas de nivel, ", antorchas.size(), " antorchas")
 
 
+func _recolectar_portales():
+	portales.clear()
+	for p in get_tree().get_nodes_in_group("portales"):
+		if is_instance_valid(p):
+			portales.append(Vector2(p.global_position.x, p.global_position.y))
+
+
 func _process(delta):
 	tiempo += delta
 	if etapas == null:
 		etapas = get_tree().get_first_node_in_group("etapas")
+	if get_tree().get_node_count_in_group("portales") != portales.size():
+		_recolectar_portales()
 	if Input.is_action_just_pressed("mapa"):
 		alternar()
 	var rehacer = false
@@ -361,6 +373,11 @@ func _iconos(a_pantalla, limite, tam, grande):
 		var p = a_pantalla.call(boveda)
 		if limite.has_point(p):
 			_icono("boveda", p, tam)
+	for pt in portales:
+		if visto(pt):
+			var p = a_pantalla.call(pt)
+			if limite.has_point(p):
+				_icono("portal", p, tam)
 	# Enemigos que faltan, solo en la etapa de "derrota N".
 	if etapas != null and etapas.ETAPAS[etapas.actual]["tipo"] == "matar" and not etapas.hecho:
 		for e in etapas.enemigos_vivos():
@@ -436,6 +453,15 @@ func _icono(tipo, p, tam):
 			var cy = roundi(p.y)
 			lienzo.draw_rect(_rect_int(Rect2(cx - r_exp, cy - r_exp, r_exp * 2, r_exp * 2)), Color(DORADO, 1.0 - f), false, 2.0)
 			lienzo.draw_rect(_rect_int(Rect2(cx - r_base, cy - r_base, r_base * 2, r_base * 2)), DORADO, false, 2.0)
+		"portal":
+			var b := roundi(2.0 * tam)
+			var cx := roundi(p.x)
+			var cy := roundi(p.y)
+			lienzo.draw_rect(Rect2(cx - 3 * b, cy - b, 6 * b, 2 * b), CONTORNO)
+			lienzo.draw_rect(Rect2(cx - 2 * b, cy - 2 * b, 4 * b, 4 * b), CONTORNO)
+			lienzo.draw_rect(Rect2(cx - b, cy - 3 * b, 2 * b, 6 * b), CONTORNO)
+			lienzo.draw_rect(Rect2(cx - 2 * b, cy - b, 4 * b, 2 * b), CIAN_PORTAL)
+			lienzo.draw_rect(Rect2(cx - b, cy - 2 * b, 2 * b, 4 * b), CIAN_PORTAL)
 		_:
 			_dibujar_tex_icono(tipo, p, tam)
 

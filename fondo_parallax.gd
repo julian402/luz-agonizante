@@ -56,6 +56,18 @@ const BIOMAS = {
 		"tinte_silueta": Color(0.90, 0.56, 0.66, 1.0),
 		"color_niebla": Color(0.11, 0.03, 0.06, 1.0),
 	},
+	"jardin": {
+		"tex": BG_TUMBAS,
+		"tinte_bg": Color(0.72, 0.86, 0.78, 1.0),
+		"tinte_silueta": Color(0.55, 0.78, 0.68, 1.0),
+		"color_niebla": Color(0.03, 0.07, 0.06, 1.0),
+	},
+	"osario": {
+		"tex": BG_TUMBAS,
+		"tinte_bg": Color(0.68, 0.62, 0.86, 1.0),
+		"tinte_silueta": Color(0.62, 0.50, 0.88, 1.0),
+		"color_niebla": Color(0.04, 0.02, 0.09, 1.0),
+	},
 }
 
 var mallas: Array[MeshInstance3D] = []
@@ -135,8 +147,12 @@ func _crear_capas() -> void:
 
 
 func _bioma_en(pos: Vector3) -> Dictionary:
-	if pos.y < -19.0:
+	if pos.y < -19.0 and pos.x >= 122.0:
 		return BIOMAS["trono"]
+	if pos.y < -19.0 and pos.x < 122.0:
+		return BIOMAS["osario"]
+	if pos.x < 0.0:
+		return BIOMAS["jardin"]
 	if pos.x >= 72.32 and pos.x < 166.4 and pos.y <= -6.0:
 		return BIOMAS["alcantarillas"]
 	if pos.x >= 166.4:
