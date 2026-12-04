@@ -2,12 +2,15 @@ extends CharacterBody3D
 
 enum Estado { QUIETO, CORRER, AIRE }
 # altura del salto que se puede hacer desde cada estado (en el aire es el 2.º salto)
-const ALTURA = [1.5, 1.5, 1.0]   # metros, en el orden del enum
+# El mapa tiene muchos escalones de ~2.6 m: el salto doble llega a 3.6 m con margen.
+const ALTURA = [2.0, 2.0, 1.6]   # metros, en el orden del enum
 
 @export var camara: Camera3D
 @export var speed_caminar = 6.0
 @export var speed_correr = 6.0
-@export var tiempo_arranque = 0.12
+@export var tiempo_arranque = 0.07   # segundos hasta la rapidez maxima
+@export var tiempo_frenado = 0.05    # segundos hasta quedar quieta al soltar
+@export var control_aire = 0.8       # en el aire acelera un poco menos
 @export var gravedad = 25.0
 @onready var anim = $Modelo/AnimationPlayer
 
@@ -69,6 +72,7 @@ var _vel_y_antes := 0.0
 func _ready():
 	if camara == null:
 		camara = get_viewport().get_camera_3d()
+	_fisica_al_ritmo_de_la_pantalla()
 	safe_margin = 0.02
 	floor_snap_length = 0.15
 	floor_max_angle = deg_to_rad(50.0)
@@ -100,6 +104,16 @@ func _ready():
 	b.ancla = func(): return _punto_de_la_cabeza(0.05) + Vector3(0, 0, 0.3)   # nuca, por fuera de la capa
 	add_child(b)
 	_iniciar_atravesar_enemigos()
+
+
+# La fisica corre a 60 cuadros por segundo; en un monitor de 120/144 Hz el dibujo va mas rapido
+# que el movimiento y Ceniza se ve a saltos. Se pone la fisica al mismo ritmo que la pantalla.
+func _fisica_al_ritmo_de_la_pantalla():
+	var hz = DisplayServer.screen_get_refresh_rate()
+	if hz <= 0.0 or OS.has_feature("web"):
+		hz = 60.0
+	Engine.physics_ticks_per_second = clampi(int(round(hz)), 60, 165)
+	Engine.max_physics_steps_per_frame = 8
 
 
 # Silueta de acción: el modelo más delgado y alto, y proporciones nuevas en el esqueleto
@@ -199,7 +213,7 @@ func _physics_process(delta):
 
 	if is_on_floor():
 		saltos = 0
-		reloj_coyote = 0.12
+		reloj_coyote = 0.14
 	else:
 		reloj_coyote = maxf(reloj_coyote - delta, 0.0)
 		var g = gravedad * (1.25 if velocity.y < 0.0 else 1.0)
@@ -213,7 +227,7 @@ func _physics_process(delta):
 				reloj_coyote = 0.0
 				reloj_buffer_salto = 0.0
 			else:
-				reloj_buffer_salto = 0.12
+				reloj_buffer_salto = 0.15
 
 		if reloj_buffer_salto > 0.0:
 			if reloj_coyote > 0.0:
@@ -257,7 +271,10 @@ func _physics_process(delta):
 		var corre = Input.is_action_pressed("correr")
 		var speed = speed_correr if corre else speed_caminar
 		var objetivo = direction * speed * multiplicador
-		var paso = speed / tiempo_arranque * delta
+		var tiempo = tiempo_arranque if direction.length() > 0.0 else tiempo_frenado
+		var paso = speed / tiempo * delta
+		if not is_on_floor():
+			paso *= control_aire
 		avance = avance.move_toward(objetivo, paso)
 		velocity.x = avance.x + empuje.x
 		velocity.z = avance.z + empuje.z
@@ -377,7 +394,8 @@ func _actualizar_plataformas_ignoradas():
 		if tope <= pies + 0.05:
 			continue
 		dentro[c] = true
-		var encima = global_position.x > caja.position.x + 0.08 and global_position.x < caja.end.x - 0.08
+		# un poco de margen: si los pies quedan justo en la orilla igual sube
+		var encima = global_position.x > caja.position.x - 0.15 and global_position.x < caja.end.x + 0.15
 		var subir = encima and tope - pies <= AYUDA_SUBIR and velocity.y <= 0.05
 		if subir and soltar_plataforma <= 0.0 and c != plataforma_soltada:
 			consulta_techo.from = Vector3(global_position.x, tope + 0.08, 0.0)
@@ -432,6 +450,7 @@ func tocar(n):
 
 
 func animar():
+	anim.speed_scale = 1.0
 	if accion != "":
 		tocar(accion)
 		return
@@ -440,6 +459,7 @@ func animar():
 			tocar("idle")
 		Estado.CORRER:
 			tocar("sprint")
+			anim.speed_scale = clampf(absf(velocity.x) / speed_correr, 0.6, 1.0)
 		Estado.AIRE:
 			tocar("jump" if velocity.y > 0 else "fall")
 

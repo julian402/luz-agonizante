@@ -83,6 +83,8 @@ func _physics_process(delta):
 	if jugador == null or not is_instance_valid(jugador):
 		velocity = Vector3.ZERO
 		return
+	if not _salio_de_la_luz:
+		_salir_de_la_luz()
 	if estado == Estado.FLOTAR and global_position.distance_squared_to(jugador.global_position) > 784.0:
 		velocity = Vector3.ZERO
 		return
@@ -196,6 +198,30 @@ func _pegar_si_toca():
 		var salud = jugador.get_node_or_null("Salud")
 		if salud != null:
 			salud.recibir_golpe(danio, self)
+
+
+# Si lo pusieron dentro de la luz de una antorcha se quedaba congelado para siempre
+# (ir_a no lo deja moverse en la luz). Al empezar busca el punto oscuro mas cercano y se va ahi.
+var _salio_de_la_luz = false
+
+
+func _salir_de_la_luz():
+	_salio_de_la_luz = true
+	if not en_luz(global_position):
+		return
+	for r in [1.5, 3.0, 4.5, 6.0, 8.0, 10.0, 12.0]:
+		for ang in range(0, 360, 30):
+			var punto = global_position + Vector3(cos(deg_to_rad(ang)), sin(deg_to_rad(ang)), 0) * r
+			if en_luz(punto):
+				continue
+			rayo_vista.from = global_position
+			rayo_vista.to = punto
+			var choque = get_world_3d().direct_space_state.intersect_ray(rayo_vista)
+			if not choque.is_empty() and choque.collider != jugador:
+				continue   # hay una pared en medio
+			global_position = punto
+			inicio = punto
+			return
 
 
 # Se mueve hacia "meta" sin meterse en la luz.

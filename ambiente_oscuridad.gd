@@ -5,12 +5,12 @@ extends Node
 # Cambia suave (no de golpe) y vuelve a lo normal al llegar a una antorcha.
 
 const OSCURO = {          # valores con Ceniza en plena oscuridad
-	"ambiente": 0.055,
-	"sol": 0.07,
-	"niebla": 0.055,
-	"contraste": 1.35,
-	"farol": 2.45,
-	"alcance": 6.8,
+	"ambiente": 0.13,
+	"sol": 0.16,
+	"niebla": 0.04,
+	"contraste": 1.25,
+	"farol": 2.6,
+	"alcance": 8.0,
 }
 const RAPIDEZ = 2.5       # que tan rapido entra y sale el efecto
 const SHADER_OSCURIDAD = preload("res://materiales/oscuridad_pantalla.gdshader")
@@ -24,9 +24,9 @@ var normal = {}
 var nivel = 0.0           # 0 = luz, 0.5 = penumbra, 1 = oscuridad
 var _capa_oscuridad: CanvasLayer = null
 var _mat_oscuridad: ShaderMaterial = null
-var _vineta_int := 0.24
-var _vineta_luz := 0.46
-var _vineta_borde := 0.94
+var _vineta_int := 0.1
+var _vineta_luz := 0.55
+var _vineta_borde := 1.05
 
 
 func _ready():
@@ -85,9 +85,9 @@ func _process(delta):
 
 	if _mat_oscuridad != null:
 		var peso := clampf(delta * 4.5, 0.0, 1.0)
-		var obj_int := lerpf(0.22, 0.52, clampf(k * 2.0, 0.0, 1.0)) if k <= 0.5 else lerpf(0.52, 0.76, (k - 0.5) * 2.0)
-		var obj_luz := lerpf(0.46, 0.28, clampf(k * 2.0, 0.0, 1.0)) if k <= 0.5 else lerpf(0.28, 0.18, (k - 0.5) * 2.0)
-		var obj_borde := lerpf(0.94, 0.72, clampf(k * 2.0, 0.0, 1.0)) if k <= 0.5 else lerpf(0.72, 0.56, (k - 0.5) * 2.0)
+		var obj_int := lerpf(0.1, 0.3, clampf(k * 2.0, 0.0, 1.0)) if k <= 0.5 else lerpf(0.3, 0.48, (k - 0.5) * 2.0)
+		var obj_luz := lerpf(0.55, 0.4, clampf(k * 2.0, 0.0, 1.0)) if k <= 0.5 else lerpf(0.4, 0.3, (k - 0.5) * 2.0)
+		var obj_borde := lerpf(1.05, 0.9, clampf(k * 2.0, 0.0, 1.0)) if k <= 0.5 else lerpf(0.9, 0.75, (k - 0.5) * 2.0)
 		_vineta_int = lerpf(_vineta_int, obj_int, peso)
 		_vineta_luz = lerpf(_vineta_luz, obj_luz, peso)
 		_vineta_borde = lerpf(_vineta_borde, obj_borde, peso)

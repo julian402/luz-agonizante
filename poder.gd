@@ -82,4 +82,3 @@ func estallar():
 		tocados.append(c)
 		c.recibir_golpe(danio)
 	Efectos.hitstop(get_tree(), 0.1)
-	print("estallido: le dio a ", tocados.size())
