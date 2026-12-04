@@ -168,7 +168,7 @@ func _armar():
 
 	caja.add_theme_stylebox_override("panel", UiPixel.panel("oro", 18))
 	caja.custom_minimum_size = Vector2(460, 0)
-	caja.resized.connect(func(): caja.pivot_offset = caja.size * 0.5)
+	caja.resized.connect(func(): caja.pivot_offset = (caja.size * 0.5).floor())
 	centro.add_child(caja)
 
 	var col = VBoxContainer.new()
@@ -185,9 +185,8 @@ func _armar():
 	var sub = _texto("LUZ AGONIZANTE", 14, SUBTEXTO)
 	col.add_child(sub)
 
-	var raya = ColorRect.new()
-	raya.color = Color(DORADO, 0.5)
-	raya.custom_minimum_size = Vector2(0, 2)
+	var raya = UiPixel.separador(true)
+	raya.custom_minimum_size = Vector2(0, 8)
 	col.add_child(raya)
 
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -240,8 +239,8 @@ func _dibujar_vineta():
 	var a = 0.22 + 0.06 * sin(tiempo * 2.0)
 	for i in 10:
 		var g = float(i * 8)
-		var w = floorf(r.size.x - g * 2.0)
-		var h = floorf(r.size.y - g * 2.0)
+		var w = float(floori((r.size.x - g * 2.0) / 4.0) * 4)
+		var h = float(floori((r.size.y - g * 2.0) / 4.0) * 4)
 		if w <= 0.0 or h <= 0.0:
 			break
 		var alfa_q = floorf(a * (1.0 - float(i) / 10.0) * 0.4 * 8.0) / 8.0

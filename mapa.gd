@@ -40,6 +40,7 @@ var _ultima_pos_mapa = Vector3(INF, INF, INF)
 var _reloj_mini = 0.0
 var fuente: Font = null
 var panel_oro: StyleBoxTexture = null
+var panel_oro_caja: StyleBoxTexture = null
 var panel_piedra: StyleBoxTexture = null
 var iconos_tex: Dictionary = {}
 @onready var lienzo = Control.new()
@@ -51,6 +52,7 @@ func _ready():
 	add_to_group("mapa")
 	fuente = UiPixel.fuente()
 	panel_oro = UiPixel.panel("oro", 0)
+	panel_oro_caja = UiPixel.panel("oro", 6)
 	panel_piedra = UiPixel.panel("piedra", 6)
 	iconos_tex = {
 		"tu": UiPixel.tex("ico_ceniza"),
@@ -251,9 +253,12 @@ func _dibujar_mini(pantalla):
 			var dir = (p - caja.get_center()).normalized()
 			var borde = _al_borde(caja.grow(-14), caja.get_center(), dir)
 			_flecha(borde, dir, DORADO.lerp(Color.WHITE, 0.3 + 0.3 * sin(tiempo * 6.0)))
-	var tag_rect = Rect2(caja.position.x + 4, caja.end.y - 20, 62, 16)
-	lienzo.draw_rect(tag_rect, Color(0.04, 0.03, 0.07, 0.85))
-	var pos_m = Vector2(caja.position.x + 8, caja.end.y - 7)
+	var tx = roundi(caja.position.x + 6)
+	var ty = roundi(caja.end.y - 22)
+	lienzo.draw_rect(Rect2(tx - 2, ty - 2, 68, 20), CONTORNO)
+	lienzo.draw_rect(Rect2(tx, ty, 64, 16), Color("#564D78"))
+	lienzo.draw_rect(Rect2(tx + 2, ty + 2, 60, 12), Color(0.05, 0.04, 0.08, 0.92))
+	var pos_m = Vector2(tx + 4, ty + 12)
 	lienzo.draw_string_outline(fuente, pos_m, "M: MAPA", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 2, CONTORNO)
 	lienzo.draw_string(fuente, pos_m, "M: MAPA", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#ECE8DF"))
 
@@ -300,8 +305,7 @@ func _nombres_etapas(a_pantalla):
 		var t1 = str(i + 1) + ". " + e["nombre"]
 		var ancho = roundi(maxf(fuente.get_string_size(t1, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x, fuente.get_string_size(estado, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x)) + 24
 		var caja = Rect2(roundi(p.x - ancho * 0.5), roundi(p.y - 22), ancho, 44)
-		lienzo.draw_style_box(panel_piedra, caja)
-		lienzo.draw_rect(caja, Color(color, 0.95 if i == etapas.actual else 0.75), false, 2.0)
+		lienzo.draw_style_box(panel_oro_caja if i == etapas.actual else panel_piedra, caja)
 		var pos_t1 = Vector2(caja.position.x, caja.position.y + 18)
 		var pos_est = Vector2(caja.position.x, caja.position.y + 35)
 		var c_tit = Color("#ECE8DF") if i <= etapas.actual else Color(0.85, 0.85, 0.9, 0.55)
@@ -314,20 +318,20 @@ func _nombres_etapas(a_pantalla):
 func _leyenda(pantalla):
 	var cosas = [["tu", "Ceniza (tú)"], ["objetivo", "Objetivo"], ["sello", "Salida"], ["antorcha", "Antorcha"], ["llave", "Llave"], ["enemigo", "Enemigo"], ["boveda", "Bóveda"], ["jefe", "Sombra Madre"]]
 	var tam = 14
-	var anchos = []
-	var total = 0.0
+	var anchos: Array[int] = []
+	var total = 0
 	for c in cosas:
-		var w = 24.0 + ceilf(fuente.get_string_size(c[1], HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x) + 18.0
+		var w = 24 + ceili(fuente.get_string_size(c[1], HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x) + 18
 		anchos.append(w)
 		total += w
-	var x = roundi((pantalla.x - total) * 0.5)
+	var x = roundi((pantalla.x - float(total)) * 0.5)
 	var y = roundi(pantalla.y - 54)
-	var caja_ley = Rect2(x - 16, y - 20, roundi(total) + 24, 40)
+	var caja_ley = Rect2(x - 16, y - 20, total + 24, 40)
 	lienzo.draw_style_box(panel_piedra, caja_ley)
-	var cx = float(x)
+	var cx = x
 	for i in cosas.size():
-		_icono(cosas[i][0], Vector2(roundi(cx + 8), y), 1.0)
-		var pos_txt = Vector2(roundi(cx + 22), y + 5)
+		_icono(cosas[i][0], Vector2(cx + 8, y), 1.0)
+		var pos_txt = Vector2(cx + 22, y + 5)
 		lienzo.draw_string_outline(fuente, pos_txt, cosas[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 2, CONTORNO)
 		lienzo.draw_string(fuente, pos_txt, cosas[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, tam, Color("#ECE8DF"))
 		cx += anchos[i]
@@ -377,7 +381,7 @@ func _iconos(a_pantalla, limite, tam, grande):
 		var r = _rect_int(Rect2(p0, (p1 - p0).abs().max(Vector2(4, 4) * tam))).intersection(limite)
 		if r.has_area():
 			lienzo.draw_rect(r, Color(MORADO, 0.65 + 0.3 * sin(tiempo * 4.0)))
-			lienzo.draw_rect(r, CONTORNO, false, 1.0)
+			lienzo.draw_rect(r, CONTORNO, false, 2.0)
 			if grande and de_esta:
 				_etiqueta(r.get_center() + Vector2(0, -r.size.y * 0.5 - 12), "SALIDA", MORADO)
 	for l in get_tree().get_nodes_in_group("llaves"):
@@ -422,7 +426,7 @@ func _icono(tipo, p, tam):
 		"tu":
 			var late = 1.0 + 0.2 * sin(tiempo * 6.0)
 			var rp = roundi(9.0 * tam * late)
-			lienzo.draw_rect(Rect2(roundi(p.x) - rp, roundi(p.y) - rp, rp * 2, rp * 2), Color(1, 1, 1, 0.45), false, 2.0)
+			lienzo.draw_rect(_rect_int(Rect2(roundi(p.x) - rp, roundi(p.y) - rp, rp * 2, rp * 2)), Color(1, 1, 1, 0.45), false, 2.0)
 			_dibujar_tex_icono("tu", p, tam)
 		"objetivo":
 			var f = fmod(tiempo, 1.0)
@@ -430,20 +434,20 @@ func _icono(tipo, p, tam):
 			var r_exp = roundi((7.0 + 9.0 * f) * tam)
 			var cx = roundi(p.x)
 			var cy = roundi(p.y)
-			lienzo.draw_rect(Rect2(cx - r_exp, cy - r_exp, r_exp * 2, r_exp * 2), Color(DORADO, 1.0 - f), false, 2.0)
-			lienzo.draw_rect(Rect2(cx - r_base, cy - r_base, r_base * 2, r_base * 2), DORADO, false, 2.0)
+			lienzo.draw_rect(_rect_int(Rect2(cx - r_exp, cy - r_exp, r_exp * 2, r_exp * 2)), Color(DORADO, 1.0 - f), false, 2.0)
+			lienzo.draw_rect(_rect_int(Rect2(cx - r_base, cy - r_base, r_base * 2, r_base * 2)), DORADO, false, 2.0)
 		_:
 			_dibujar_tex_icono(tipo, p, tam)
 
 
 func _etiqueta(p, texto, color):
-	var w = roundi(fuente.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x) + 12
+	var w = roundi(fuente.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x) + 14
 	var bx = roundi(p.x - w * 0.5)
-	var by = roundi(p.y - 9)
-	var r = Rect2(bx, by, w, 18)
-	lienzo.draw_rect(r, Color(0.05, 0.04, 0.08, 0.9))
-	lienzo.draw_rect(r, Color(color, 0.85), false, 1.0)
-	var pos_t = Vector2(bx, by + 13)
+	var by = roundi(p.y - 10)
+	lienzo.draw_rect(Rect2(bx - 2, by - 2, w + 4, 24), CONTORNO)
+	lienzo.draw_rect(Rect2(bx, by, w, 20), Color(color, 0.9))
+	lienzo.draw_rect(Rect2(bx + 2, by + 2, w - 4, 16), Color(0.05, 0.04, 0.08, 0.92))
+	var pos_t = Vector2(bx, by + 14)
 	lienzo.draw_string_outline(fuente, pos_t, texto, HORIZONTAL_ALIGNMENT_CENTER, w, 12, 2, CONTORNO)
 	lienzo.draw_string(fuente, pos_t, texto, HORIZONTAL_ALIGNMENT_CENTER, w, 12, color)
 
@@ -460,15 +464,17 @@ func _al_borde(caja, centro, dir):
 
 func _flecha(p, dir, color):
 	var lado = Vector2(-dir.y, dir.x)
-	var pts: Array[Vector2] = []
+	var pts: Array[Vector2i] = []
 	for k in 4:
 		var base = p - dir * (float(k) * 2.5)
 		if k == 0:
-			pts.append(base)
+			pts.append(Vector2i(roundi(base.x), roundi(base.y)))
 		else:
-			pts.append(base + lado * (float(k) * 2.3))
-			pts.append(base - lado * (float(k) * 2.3))
+			var p1 = base + lado * (float(k) * 2.3)
+			var p2 = base - lado * (float(k) * 2.3)
+			pts.append(Vector2i(roundi(p1.x), roundi(p1.y)))
+			pts.append(Vector2i(roundi(p2.x), roundi(p2.y)))
 	for pt in pts:
-		lienzo.draw_rect(Rect2(roundi(pt.x) - 2, roundi(pt.y) - 2, 4, 4), CONTORNO)
+		lienzo.draw_rect(Rect2(pt.x - 2, pt.y - 2, 6, 6), CONTORNO)
 	for pt in pts:
-		lienzo.draw_rect(Rect2(roundi(pt.x) - 1, roundi(pt.y) - 1, 2, 2), color)
+		lienzo.draw_rect(Rect2(pt.x, pt.y, 2, 2), color)

@@ -1,9 +1,271 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://menu_principal.gd" id="1_menu"]
-[ext_resource type="Texture2D" path="res://Assets/UI/menu_fondo.png" id="2_fondo"]
+[ext_resource type="Texture2D" path="res://Assets/Fondos/bg_tumbas.png" id="2_tumbas"]
+[ext_resource type="Texture2D" path="res://Assets/Fondos/parallax_arcos.png" id="3_arcos"]
+[ext_resource type="PackedScene" path="res://Assets/RuinsGLB/Blocks/BlockCrackXL.glb" id="4_block_crack"]
+[ext_resource type="PackedScene" path="res://Assets/RuinsGLB/Blocks/BlockMossMD.glb" id="5_block_moss"]
+[ext_resource type="PackedScene" path="res://Assets/RuinsGLB/Walls/Gate.glb" id="6_gate"]
+[ext_resource type="PackedScene" path="res://Assets/RuinsGLB/Pillars/PillarRound.glb" id="7_pillar_round"]
+[ext_resource type="PackedScene" path="res://Assets/RuinsGLB/Pillars/PillarSquareCut.glb" id="8_pillar_sq"]
+[ext_resource type="PackedScene" path="res://Assets/RuinsGLB/Fences/Fence.glb" id="9_fence"]
+[ext_resource type="PackedScene" path="res://Assets/RuinsGLB/Moss/MossXL.glb" id="10_moss"]
+[ext_resource type="PackedScene" path="res://Assets/RuinsGLB/Accessories/WallLight.glb" id="11_wall_light"]
+[ext_resource type="PackedScene" path="res://antorcha.tscn" id="12_antorcha"]
+[ext_resource type="PackedScene" path="res://Assets/Personajes/Ceniza/Rogue_Hooded.glb" id="13_ceniza"]
+[ext_resource type="PackedScene" path="res://Assets/RuinsGLB/Skely/Skely.glb" id="14_carronero"]
+[ext_resource type="PackedScene" path="res://Assets/RuinsGLB/Skely/SkelyPoison.glb" id="15_escupidor"]
+[ext_resource type="PackedScene" path="res://Assets/RuinsGLB/Skely/SkelyDraugr.glb" id="16_coloso"]
+[ext_resource type="PackedScene" path="res://Assets/RuinsGLB/Accessories/Skull.glb" id="17_calavera"]
 
-[node name="MenuPrincipal" type="Control"]
+[sub_resource type="Environment" id="Environment_menu"]
+background_mode = 1
+background_color = Color(0.03, 0.02, 0.06, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.16, 0.17, 0.3, 1)
+ambient_light_energy = 0.45
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.45
+glow_strength = 0.9
+glow_bloom = 0.18
+glow_hdr_threshold = 0.9
+fog_enabled = true
+fog_light_color = Color(0.04, 0.03, 0.09, 1)
+fog_density = 0.015
+adjustment_enabled = true
+adjustment_contrast = 1.15
+adjustment_saturation = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_tumbas"]
+shading_mode = 0
+albedo_color = Color(0.88, 0.88, 0.96, 1)
+albedo_texture = ExtResource("2_tumbas")
+uv1_scale = Vector3(2.2, 1, 1)
+texture_filter = 0
+
+[sub_resource type="QuadMesh" id="Quad_tumbas"]
+material = SubResource("Mat_tumbas")
+size = Vector2(36, 20)
+
+[sub_resource type="StandardMaterial3D" id="Mat_arcos"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.75, 0.78, 0.92, 0.92)
+albedo_texture = ExtResource("3_arcos")
+uv1_scale = Vector3(3, 1, 1)
+texture_filter = 0
+
+[sub_resource type="QuadMesh" id="Quad_arcos"]
+material = SubResource("Mat_arcos")
+size = Vector2(32, 16)
+
+[sub_resource type="StandardMaterial3D" id="Mat_ojo_espectro"]
+shading_mode = 0
+albedo_color = Color(0.85, 0.6, 1, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_ojo_espectro"]
+material = SubResource("Mat_ojo_espectro")
+radius = 0.06
+height = 0.12
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="Mat_llama_espectro"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+transparency = 1
+blend_mode = 1
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="Mesh_llama_espectro"]
+material = SubResource("Mat_llama_espectro")
+size = Vector2(0.28, 0.28)
+
+[sub_resource type="Curve" id="Curva_espectro"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Grad_espectro"]
+colors = PackedColorArray(1, 1, 1, 0.9, 1, 1, 1, 0)
+
+[node name="MenuPrincipal" type="Node3D"]
+script = ExtResource("1_menu")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_menu")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.286788, 0.409576, 0, 0.819152, 0.573576, -0.5, -0.496732, 0.709406, -3, 7, 5)
+light_color = Color(0.72, 0.8, 0.98, 1)
+light_energy = 0.45
+shadow_enabled = true
+directional_shadow_max_distance = 30.0
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(0.999174, -0.002323, 0.040559, 0, 0.998366, 0.057138, -0.040625, -0.057091, 0.997542, 0, 2.05, 8.6)
+fov = 42.0
+
+[node name="Escenario3D" type="Node3D" parent="."]
+
+[node name="FondoTumbas" type="MeshInstance3D" parent="Escenario3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -9.5)
+cast_shadow = 0
+mesh = SubResource("Quad_tumbas")
+
+[node name="FondoArcos" type="MeshInstance3D" parent="Escenario3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, -5.8)
+cast_shadow = 0
+mesh = SubResource("Quad_arcos")
+
+[node name="Suelo" type="Node3D" parent="Escenario3D"]
+
+[node name="Bloque0" parent="Escenario3D/Suelo" instance=ExtResource("4_block_crack")]
+transform = Transform3D(0.606061, 0, 0, 0, 0.545455, 0, 0, 0, 0.52, -8, -1.8, 0)
+
+[node name="Bloque1" parent="Escenario3D/Suelo" instance=ExtResource("5_block_moss")]
+transform = Transform3D(0.58, 0, 0, 0, 0.9, 0, 0, 0, 0.5, -4, -1.8, 0)
+
+[node name="Bloque2" parent="Escenario3D/Suelo" instance=ExtResource("4_block_crack")]
+transform = Transform3D(-0.606061, 0, -5.29835e-08, 0, 0.545455, 0, 4.54598e-08, 0, -0.52, 0, -1.8, 0)
+
+[node name="Bloque3" parent="Escenario3D/Suelo" instance=ExtResource("5_block_moss")]
+transform = Transform3D(0.58, 0, 0, 0, 0.9, 0, 0, 0, 0.5, 4, -1.8, 0)
+
+[node name="Bloque4" parent="Escenario3D/Suelo" instance=ExtResource("4_block_crack")]
+transform = Transform3D(0.606061, 0, 0, 0, 0.545455, 0, 0, 0, 0.52, 8, -1.8, 0)
+
+[node name="Arquitectura" type="Node3D" parent="Escenario3D"]
+
+[node name="Gate" parent="Escenario3D/Arquitectura" instance=ExtResource("6_gate")]
+transform = Transform3D(-3.49691e-08, 0, 0.8, 0, 0.8, 0, -0.8, 0, -3.49691e-08, 0.9, 0, -2.35)
+
+[node name="PillarRoundIzq" parent="Escenario3D/Arquitectura" instance=ExtResource("7_pillar_round")]
+transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, -3.9, 0, -2.35)
+
+[node name="PillarRoundDer" parent="Escenario3D/Arquitectura" instance=ExtResource("7_pillar_round")]
+transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 5.3, 0, -2.3)
+
+[node name="PillarSquareIzq" parent="Escenario3D/Arquitectura" instance=ExtResource("8_pillar_sq")]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, -2.15, 0, -2.4)
+
+[node name="PillarSquareDer" parent="Escenario3D/Arquitectura" instance=ExtResource("8_pillar_sq")]
+transform = Transform3D(0.75, 0, 0, 0, 0.8, 0, 0, 0, 0.75, 1.65, 0, -2.6)
+
+[node name="FenceIzq" parent="Escenario3D/Arquitectura" instance=ExtResource("9_fence")]
+transform = Transform3D(-2.40413e-08, 0, 0.85, 0, 0.75, 0, -0.55, 0, -3.71547e-08, -2.75, 0, -1.38)
+
+[node name="FenceDer" parent="Escenario3D/Arquitectura" instance=ExtResource("9_fence")]
+transform = Transform3D(-2.40413e-08, 0, 0.85, 0, 0.75, 0, -0.55, 0, -3.71547e-08, 2.85, 0, -1.38)
+
+[node name="FenceExtDer" parent="Escenario3D/Arquitectura" instance=ExtResource("9_fence")]
+transform = Transform3D(-2.40413e-08, 0, 0.85, 0, 0.75, 0, -0.55, 0, -3.71547e-08, 5.15, 0, -1.38)
+
+[node name="MossIzq" parent="Escenario3D/Arquitectura" instance=ExtResource("10_moss")]
+transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, -3.55, 0, -1.45)
+
+[node name="MossDer" parent="Escenario3D/Arquitectura" instance=ExtResource("10_moss")]
+transform = Transform3D(-0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 3.3, 0, -1.75)
+
+[node name="WallLight" parent="Escenario3D/Arquitectura" instance=ExtResource("11_wall_light")]
+transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, -1.85, 2.3, -1.55)
+
+[node name="AntorchaIzq" parent="Escenario3D/Arquitectura" instance=ExtResource("12_antorcha")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 0, -0.3)
+
+[node name="AntorchaDer" parent="Escenario3D/Arquitectura" instance=ExtResource("12_antorcha")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, -0.3)
+
+[node name="LuzHeroe" type="OmniLight3D" parent="Escenario3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 2.1, 2.2)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 0.65
+omni_range = 6.5
+omni_attenuation = 1.5
+
+[node name="LuzEnemigos" type="OmniLight3D" parent="Escenario3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 2.2, 2.1)
+light_color = Color(0.68, 0.74, 1, 1)
+light_energy = 0.5
+omni_range = 7.0
+omni_attenuation = 1.5
+
+[node name="Personajes" type="Node3D" parent="."]
+
+[node name="Ceniza" type="CharacterBody3D" parent="Personajes"]
+transform = Transform3D(-0.215368, 0, -0.976533, 0, 1, 0, 0.976533, 0, -0.215368, -0.35, 0, 0.2)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Modelo" parent="Personajes/Ceniza" instance=ExtResource("13_ceniza")]
+transform = Transform3D(-0.74, 0, 0, 0, 0.9, 0, 0, 0, -0.74, 0, 0, 0)
+
+[node name="Carronero" type="Node3D" parent="Personajes"]
+transform = Transform3D(-0.242536, 0, 0.970143, 0, 1, 0, -0.970143, 0, -0.242536, 2.35, 0, 0.35)
+
+[node name="Modelo" parent="Personajes/Carronero" instance=ExtResource("14_carronero")]
+transform = Transform3D(-0.082, 0, 0, 0, 0.082, 0, 0, 0, -0.082, 0, 0, 0)
+
+[node name="Escupidor" type="Node3D" parent="Personajes"]
+transform = Transform3D(-0.196116, 0, 0.980581, 0, 1, 0, -0.980581, 0, -0.196116, 3.55, 0, -0.15)
+
+[node name="Modelo" parent="Personajes/Escupidor" instance=ExtResource("15_escupidor")]
+transform = Transform3D(-0.088, 0, 0, 0, 0.088, 0, 0, 0, -0.088, 0, 0, 0)
+
+[node name="Coloso" type="Node3D" parent="Personajes"]
+transform = Transform3D(-0.14834, 0, 0.988936, 0, 1, 0, -0.988936, 0, -0.14834, 4.25, 0, -1.25)
+
+[node name="Modelo" parent="Personajes/Coloso" instance=ExtResource("16_coloso")]
+transform = Transform3D(-0.198, 0, 0, 0, 0.198, 0, 0, 0, -0.198, 0, 0, 0)
+
+[node name="Espectro" type="Node3D" parent="Personajes"]
+transform = Transform3D(0.900447, 0, -0.434966, 0, 1, 0, 0.434966, 0, 0.900447, 2.55, 2.55, 0.15)
+
+[node name="Modelo" type="Node3D" parent="Personajes/Espectro"]
+
+[node name="Calavera" parent="Personajes/Espectro/Modelo" instance=ExtResource("17_calavera")]
+transform = Transform3D(-0.4, 0, 0, 0, 0.4, 0, 0, 0, -0.4, -0.02, -0.44, 0.12)
+
+[node name="OjoIzq" type="MeshInstance3D" parent="Personajes/Espectro/Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14, 0.05, 0.3)
+cast_shadow = 0
+mesh = SubResource("Mesh_ojo_espectro")
+
+[node name="OjoDer" type="MeshInstance3D" parent="Personajes/Espectro/Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 0.05, 0.3)
+cast_shadow = 0
+mesh = SubResource("Mesh_ojo_espectro")
+
+[node name="Llama" type="CPUParticles3D" parent="Personajes/Espectro"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, -0.05)
+cast_shadow = 0
+amount = 24
+lifetime = 0.6
+local_coords = false
+mesh = SubResource("Mesh_llama_espectro")
+emission_shape = 1
+emission_sphere_radius = 0.3
+direction = Vector3(0, 1, 0)
+spread = 15.0
+gravity = Vector3(0, 1.5, 0)
+initial_velocity_min = 0.6
+initial_velocity_max = 1.2
+scale_amount_curve = SubResource("Curva_espectro")
+color = Color(0.608, 0.361, 1, 1)
+color_ramp = SubResource("Grad_espectro")
+
+[node name="Luz" type="OmniLight3D" parent="Personajes/Espectro"]
+light_color = Color(0.608, 0.361, 1, 1)
+light_energy = 0.85
+omni_range = 3.2
+
+[node name="UI" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="RaizUI" type="Control" parent="UI"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,20 +273,3 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 texture_filter = 1
-script = ExtResource("1_menu")
-
-[node name="Fondo" type="TextureRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -14.0
-offset_top = -8.0
-offset_right = 14.0
-offset_bottom = 8.0
-grow_horizontal = 2
-grow_vertical = 2
-texture_filter = 1
-texture = ExtResource("2_fondo")
-expand_mode = 1
-stretch_mode = 6

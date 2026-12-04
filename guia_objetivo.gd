@@ -123,43 +123,47 @@ func _dibujar():
 	var punta = centro + dir * esc
 	var latido = 1.0 + 0.12 * sin(t * 6.0)
 	var lado = dir.orthogonal()
-	# Flecha chevron escalonada pixel-art (bloques alineados a pixeles enteros).
-	var paso = 3.2 * latido
-	var puntos_flecha: Array[Vector2] = []
+	# Flecha chevron escalonada pixel-art con bloques de 4px alineados a rejilla de 2px.
+	var paso = 4.0 * latido
+	var puntos_flecha: Array[Vector2i] = []
 	for k in 5:
 		var base = punta - dir * (float(k) * paso)
 		if k == 0:
-			puntos_flecha.append(base)
+			puntos_flecha.append(Vector2i(roundi(base.x * 0.5) * 2, roundi(base.y * 0.5) * 2))
 		else:
-			puntos_flecha.append(base + lado * (float(k) * paso * 0.9))
-			puntos_flecha.append(base - lado * (float(k) * paso * 0.9))
-	# Nucleo central de la flecha para mayor solidez.
-	puntos_flecha.append(punta - dir * (paso * 1.6))
+			var p1 = base + lado * (float(k) * paso * 0.9)
+			var p2 = base - lado * (float(k) * paso * 0.9)
+			puntos_flecha.append(Vector2i(roundi(p1.x * 0.5) * 2, roundi(p1.y * 0.5) * 2))
+			puntos_flecha.append(Vector2i(roundi(p2.x * 0.5) * 2, roundi(p2.y * 0.5) * 2))
+	var nucleo = punta - dir * (paso * 1.6)
+	puntos_flecha.append(Vector2i(roundi(nucleo.x * 0.5) * 2, roundi(nucleo.y * 0.5) * 2))
 	for pt in puntos_flecha:
-		lienzo.draw_rect(Rect2(roundi(pt.x) - 3, roundi(pt.y) - 3, 6, 6), CONTORNO)
+		lienzo.draw_rect(Rect2(pt.x - 4, pt.y - 4, 8, 8), CONTORNO)
 	for i in puntos_flecha.size():
 		var pt = puntos_flecha[i]
 		var c = Color("#FFF0B8") if i == 0 or i == puntos_flecha.size() - 1 else DORADO
-		lienzo.draw_rect(Rect2(roundi(pt.x) - 2, roundi(pt.y) - 2, 4, 4), c)
+		lienzo.draw_rect(Rect2(pt.x - 2, pt.y - 2, 4, 4), c)
 
 	var d = roundi(objetivo.distance_to(jugador.global_position))
 	var fuente = UiPixel.fuente()
 	var tam_txt = 14
 	var cadena = "OBJETIVO  %d m" % d
 	var sz = fuente.get_string_size(cadena, HORIZONTAL_ALIGNMENT_LEFT, -1, tam_txt)
-	var pad_x = 8.0
-	var pad_y = 5.0
-	var badge_w = ceili(sz.x + pad_x * 2.0)
-	var badge_h = ceili(fuente.get_height(tam_txt) + pad_y * 2.0)
-	var badge_pos = punta - dir * 50.0 - Vector2(badge_w * 0.5, badge_h * 0.5)
-	badge_pos.x = clampf(badge_pos.x, 8.0, r.size.x - badge_w - 8.0)
-	badge_pos.y = clampf(badge_pos.y, 8.0, r.size.y - badge_h - 8.0)
-	var bx = roundi(badge_pos.x)
-	var by = roundi(badge_pos.y)
-	var badge_rect = Rect2(bx, by, badge_w, badge_h)
-	lienzo.draw_rect(badge_rect.grow(1), CONTORNO)
-	lienzo.draw_rect(badge_rect, FONDO_BADGE)
-	lienzo.draw_rect(badge_rect, DORADO, false, 2.0)
-	var txt_pos = Vector2(bx + int(pad_x), by + int(pad_y) + roundi(fuente.get_ascent(tam_txt)))
+	var pad_x = 10
+	var pad_y = 6
+	var badge_w = ceili(sz.x) + pad_x * 2
+	var badge_h = ceili(fuente.get_height(tam_txt)) + pad_y * 2
+	var badge_pos = punta - dir * 50.0 - Vector2(float(badge_w) * 0.5, float(badge_h) * 0.5)
+	var bx = clampi(roundi(badge_pos.x), 10, maxi(10, floori(r.size.x) - badge_w - 10))
+	var by = clampi(roundi(badge_pos.y), 10, maxi(10, floori(r.size.y) - badge_h - 10))
+	# Marco pixelado doble: 2px #0B0912 exterior + 2px #F2C14E oro + 2px #9A631B acento interior.
+	lienzo.draw_rect(Rect2(bx - 4, by - 4, badge_w + 8, badge_h + 8), CONTORNO)
+	lienzo.draw_rect(Rect2(bx - 2, by - 2, badge_w + 4, badge_h + 4), DORADO)
+	lienzo.draw_rect(Rect2(bx, by, badge_w, badge_h), Color("#9A631B"))
+	lienzo.draw_rect(Rect2(bx + 2, by + 2, badge_w - 4, badge_h - 4), FONDO_BADGE)
+	# Remaches pixelados de 2x2 en las cuatro esquinas.
+	for esq in [Vector2i(bx - 2, by - 2), Vector2i(bx + badge_w, by - 2), Vector2i(bx - 2, by + badge_h), Vector2i(bx + badge_w, by + badge_h)]:
+		lienzo.draw_rect(Rect2(esq.x, esq.y, 2, 2), Color("#FFE394"))
+	var txt_pos = Vector2(bx + pad_x, by + pad_y + roundi(fuente.get_ascent(tam_txt)))
 	lienzo.draw_string_outline(fuente, txt_pos, cadena, HORIZONTAL_ALIGNMENT_LEFT, -1, tam_txt, 2, CONTORNO)
 	lienzo.draw_string(fuente, txt_pos, cadena, HORIZONTAL_ALIGNMENT_LEFT, -1, tam_txt, DORADO)

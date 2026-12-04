@@ -252,7 +252,7 @@ func actualizar_panel():
 # El recuadro del objetivo destella al cambiar. Si cambio la tarea (no solo el contador),
 # tambien sale el aviso grande al centro.
 func _destellar(grande):
-	caja_objetivo.pivot_offset = Vector2(0, caja_objetivo.size.y * 0.5)
+	caja_objetivo.pivot_offset = Vector2(0, floorf(caja_objetivo.size.y * 0.5))
 	var t = create_tween()
 	t.tween_property(caja_objetivo, "self_modulate", Color(2.2, 1.8, 0.8), 0.12)
 	t.parallel().tween_property(caja_objetivo, "scale", Vector2(1.08, 1.08), 0.12)
@@ -439,7 +439,7 @@ func _armar_interfaz():
 	capa.add_child(fila)
 	aviso_caja.add_theme_stylebox_override("panel", UiPixel.panel("oro", 16))
 	aviso_caja.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	aviso_caja.resized.connect(func(): aviso_caja.pivot_offset = aviso_caja.size * 0.5)
+	aviso_caja.resized.connect(func(): aviso_caja.pivot_offset = (aviso_caja.size * 0.5).floor())
 	aviso_caja.visible = false
 	fila.add_child(aviso_caja)
 	var col_aviso = VBoxContainer.new()
@@ -455,12 +455,18 @@ func _armar_interfaz():
 	aviso_icono.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	aviso_ico_wrap.add_child(aviso_icono)
 	col_aviso.add_child(aviso_ico_wrap)
-	for par in [[aviso, 18, DORADO], [aviso_txt, 24, Color("#ECE8DF")]]:
-		UiPixel.estilizar_label(par[0], par[1], par[2], true)
-		par[0].mouse_filter = Control.MOUSE_FILTER_IGNORE
-		par[0].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		col_aviso.add_child(par[0])
-	# Franjas de cine con linea dorada pixelada de 2px.
+	UiPixel.estilizar_label(aviso, 18, DORADO, true)
+	aviso.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col_aviso.add_child(aviso)
+	var aviso_sep = UiPixel.separador(true)
+	aviso_sep.custom_minimum_size = Vector2(0, 8)
+	col_aviso.add_child(aviso_sep)
+	UiPixel.estilizar_label(aviso_txt, 24, Color("#ECE8DF"), true)
+	aviso_txt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	aviso_txt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col_aviso.add_child(aviso_txt)
+	# Franjas de cine con borde pixelado doble escalonado (4px oscuro + 2px oro + 2px ambar).
 	for f in [franja_arriba, franja_abajo]:
 		f.color = Color("#0B0912")
 		f.clip_contents = true
@@ -468,20 +474,22 @@ func _armar_interfaz():
 		f.size = Vector2(4000, 70)
 		f.visible = false
 		capa.add_child(f)
-	var trim_arriba = ColorRect.new()
-	trim_arriba.color = DORADO
-	trim_arriba.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	trim_arriba.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	trim_arriba.offset_top = -2.0
-	trim_arriba.offset_bottom = 0.0
-	franja_arriba.add_child(trim_arriba)
-	var trim_abajo = ColorRect.new()
-	trim_abajo.color = DORADO
-	trim_abajo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	trim_abajo.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	trim_abajo.offset_top = 0.0
-	trim_abajo.offset_bottom = 2.0
-	franja_abajo.add_child(trim_abajo)
+	for banda in [[-8.0, -6.0, Color("#9A631B")], [-6.0, -4.0, DORADO], [-4.0, 0.0, Color("#0B0912")]]:
+		var trim_arriba = ColorRect.new()
+		trim_arriba.color = banda[2]
+		trim_arriba.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		trim_arriba.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		trim_arriba.offset_top = banda[0]
+		trim_arriba.offset_bottom = banda[1]
+		franja_arriba.add_child(trim_arriba)
+	for banda in [[0.0, 4.0, Color("#0B0912")], [4.0, 6.0, DORADO], [6.0, 8.0, Color("#9A631B")]]:
+		var trim_abajo = ColorRect.new()
+		trim_abajo.color = banda[2]
+		trim_abajo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		trim_abajo.set_anchors_preset(Control.PRESET_TOP_WIDE)
+		trim_abajo.offset_top = banda[0]
+		trim_abajo.offset_bottom = banda[1]
+		franja_abajo.add_child(trim_abajo)
 	franja_arriba.size.y = 0.0
 	franja_abajo.position.y = 4000.0
 	# Titulo grande al centro.
@@ -502,7 +510,7 @@ func _armar_interfaz():
 	saltar_txt.position = Vector2(-180, -55)
 	saltar_txt.modulate.a = 0.0
 	capa.add_child(saltar_txt)
-	# Barra del jefe arriba al centro (estilo pixel Dead Cells).
+	# Barra del jefe arriba al centro (estilo pixel oscuro).
 	barra_jefe.add_theme_stylebox_override("background", UiPixel.barra_fondo())
 	barra_jefe.add_theme_stylebox_override("fill", UiPixel.barra_relleno(ROJO))
 	barra_jefe.show_percentage = false

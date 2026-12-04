@@ -35,6 +35,7 @@ var fin_overlay: Control = null
 var fin_panel: PanelContainer = null
 var fin_icono: TextureRect = null
 var fin_titulo: Label = null
+var fin_sep: TextureRect = null
 var fin_detalle: Label = null
 var fin_mejor: Label = null
 var btn_reintentar: Button = null
@@ -173,6 +174,9 @@ func _armar_fin():
 	UiPixel.estilizar_label(fin_titulo, 44, DORADO, true)
 	col.add_child(fin_titulo)
 
+	fin_sep = UiPixel.separador(true)
+	col.add_child(fin_sep)
+
 	fin_detalle = Label.new()
 	fin_detalle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	UiPixel.estilizar_label(fin_detalle, 20, Color("#ECE8DF"), true)
@@ -208,6 +212,8 @@ func _armar_fin():
 		b.mouse_entered.connect(func():
 			if fin_overlay != null and fin_overlay.visible:
 				b.grab_focus())
+
+	UiPixel.aplicar_pixel(fin_overlay)
 
 
 func mostrar(vida):
@@ -257,7 +263,7 @@ func _process(delta):
 	if texto_zona.text != _ultima_zona:
 		_ultima_zona = texto_zona.text
 		var w = ceilf(UiPixel.fuente().get_string_size(_ultima_zona, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x)
-		zona_caja.offset_right = 20.0 + maxf(96.0, w + 40.0)
+		zona_caja.offset_right = 20.0 + maxf(96.0, float(ceili(w) + 40))
 
 	# Vida baja: la barra parpadea en rojo dos veces por segundo.
 	if salud.vida > 0 and salud.vida < vida_baja and fmod(tiempo, 0.5) < 0.25:
@@ -282,6 +288,8 @@ func mostrar_fin(titulo, detalle, color, gano = null):
 	fin_icono.texture = UiPixel.tex("ico_llama" if es_victoria else "ico_craneo")
 	fin_titulo.text = str(titulo)
 	UiPixel.estilizar_label(fin_titulo, 44, color, true)
+	if fin_sep != null:
+		fin_sep.texture = UiPixel.tex("separador_oro" if es_victoria else "separador_piedra")
 	fin_detalle.text = str(detalle)
 
 	var partida = get_tree().get_first_node_in_group("partida")
