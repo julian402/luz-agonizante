@@ -3203,6 +3203,10 @@ script = ExtResource("16_udkns")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 19.7, 0)
 script = ExtResource("16_udkns")
 
+[node name="OrbeCampTecho" type="Area3D" parent="TorresYCampanario" unique_id=1948103421 instance=ExtResource("15_ht447")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 111.5, 22.9, 0)
+script = ExtResource("16_udkns")
+
 [node name="CofreCamp" type="Node3D" parent="TorresYCampanario" unique_id=151884554 instance=ExtResource("21_14cpl")]
 transform = Transform3D(0.4636444, 0, -0.12423314, 0, 0.48, 0, 0.12423314, 0, 0.4636444, 95, 18.8, -0.95)
 
@@ -4106,6 +4110,24 @@ script = ExtResource("16_udkns")
 [node name="Antorcha4" type="Node3D" parent="Alcantarillas" unique_id=1880226740 instance=ExtResource("10_s0qon")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 174.5, -14, 0)
 
+[node name="LuzToxicaAlc1" type="OmniLight3D" parent="Alcantarillas" unique_id=1880226741]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 106, -16.2, 0.3)
+light_color = Color(0.22, 0.92, 0.55, 1)
+light_energy = 0.75
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
+omni_range = 6.5
+
+[node name="LuzToxicaAlc2" type="OmniLight3D" parent="Alcantarillas" unique_id=1880226742]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 154, -12.8, 0.3)
+light_color = Color(0.22, 0.92, 0.55, 1)
+light_energy = 0.75
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
+omni_range = 6.5
+
 [node name="MurallasYPozoAbismo" type="Node3D" parent="." unique_id=2126266657]
 
 [node name="TituloMur" type="Label3D" parent="MurallasYPozoAbismo" unique_id=840280053]
@@ -4207,7 +4229,7 @@ shape = SubResource("BoxShape3D_1orop")
 transform = Transform3D(0.757576, 0, 0, 0, 1.3157895, 0, 0, 0, 0.454545, 0, -0.36, 0)
 
 [node name="EscalonTrinchera" type="StaticBody3D" parent="MurallasYPozoAbismo" unique_id=1234974647]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 161.3, -2.84, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 161.3, -2.14, 0)
 collision_layer = 2
 collision_mask = 0
 
@@ -4603,6 +4625,28 @@ script = ExtResource("16_udkns")
 [node name="CofreBoveda" type="Node3D" parent="MurallasYPozoAbismo" unique_id=286725418 instance=ExtResource("21_14cpl")]
 transform = Transform3D(0.4636444, 0, 0.12423314, 0, 0.48, 0, -0.12423314, 0, 0.4636444, 163.5, -9.8, -0.95)
 
+[node name="OrbePozoAbismo" type="Area3D" parent="MurallasYPozoAbismo" unique_id=286725419 instance=ExtResource("15_ht447")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 186.8, -13.1, 0)
+script = ExtResource("16_udkns")
+
+[node name="LuzAbismo1" type="OmniLight3D" parent="MurallasYPozoAbismo" unique_id=286725420]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 183, -13, 0.4)
+light_color = Color(0.58, 0.25, 0.95, 1)
+light_energy = 0.85
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
+omni_range = 7.5
+
+[node name="LuzAbismo2" type="OmniLight3D" parent="MurallasYPozoAbismo" unique_id=286725421]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 183, -23.5, 0.4)
+light_color = Color(0.58, 0.25, 0.95, 1)
+light_energy = 0.85
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
+omni_range = 7.5
+
 [node name="TronoYFaro" type="Node3D" parent="." unique_id=1025704505]
 
 [node name="LamparaPreJefe" type="Node3D" parent="TronoYFaro" unique_id=383988830 instance=ExtResource("28_fcffb")]
@@ -4658,7 +4702,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 158, -28, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 173, -28, 0)
 
 [node name="BalconJefeIzq" type="StaticBody3D" parent="TronoYFaro" unique_id=37667035]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 135, -24.64, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 135, -25.54, 0)
 collision_layer = 2
 collision_mask = 0
 
@@ -4678,7 +4722,7 @@ transform = Transform3D(-2.1855694e-08, 0, 0.78, 0, 0.6, 0, -0.5, 0, -3.409488e-
 transform = Transform3D(-2.1855694e-08, 0, 0.78, 0, 0.6, 0, -0.5, 0, -3.409488e-08, 2, 0.14, -1.1)
 
 [node name="BalconJefeDer" type="StaticBody3D" parent="TronoYFaro" unique_id=1458329037]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 163, -24.64, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 163, -25.54, 0)
 collision_layer = 2
 collision_mask = 0
 
@@ -4702,8 +4746,26 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 169, -27.1, 0)
 script = ExtResource("16_udkns")
 
 [node name="OrbeBalconJefe" type="Area3D" parent="TronoYFaro" unique_id=1918773739 instance=ExtResource("15_ht447")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 135, -23.6, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 135, -24.5, 0)
 script = ExtResource("16_udkns")
+
+[node name="LuzTronoIzq" type="OmniLight3D" parent="TronoYFaro" unique_id=1918773740]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 128, -25.2, 0.5)
+light_color = Color(0.88, 0.18, 0.36, 1)
+light_energy = 0.9
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
+omni_range = 8.0
+
+[node name="LuzTronoDer" type="OmniLight3D" parent="TronoYFaro" unique_id=1918773741]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 170, -25.2, 0.5)
+light_color = Color(0.88, 0.18, 0.36, 1)
+light_energy = 0.9
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_length = 6.0
+omni_range = 8.0
 
 [node name="SombraMadre" type="CharacterBody3D" parent="TronoYFaro" unique_id=1238936805 instance=ExtResource("19_2wmlv")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 138, -28, 0)

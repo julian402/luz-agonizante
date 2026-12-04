@@ -124,13 +124,19 @@ func _armar_emblema_y_zona():
 
 func _armar_fin():
 	fin.visible = false
+	var fin_capa := CanvasLayer.new()
+	fin_capa.name = "FinCapa"
+	fin_capa.layer = 9
+	fin_capa.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(fin_capa)
+
 	fin_overlay = Control.new()
 	fin_overlay.name = "FinOverlay"
 	fin_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
 	fin_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	fin_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	fin_overlay.visible = false
-	add_child(fin_overlay)
+	fin_capa.add_child(fin_overlay)
 
 	var fondo := ColorRect.new()
 	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -281,6 +287,10 @@ func mostrar_fin(titulo, detalle, color, gano = null):
 	else:
 		fin_mejor.visible = false
 
+	var etapas = get_tree().get_first_node_in_group("etapas")
+	if etapas != null:
+		etapas.caja_objetivo.visible = false
+		etapas.aviso_caja.visible = false
 	fin_overlay.visible = true
 	btn_reintentar.grab_focus()
 
