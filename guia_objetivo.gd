@@ -154,8 +154,15 @@ func _dibujar():
 	var badge_w = ceili(sz.x) + pad_x * 2
 	var badge_h = ceili(fuente.get_height(tam_txt)) + pad_y * 2
 	var badge_pos = punta - dir * 50.0 - Vector2(float(badge_w) * 0.5, float(badge_h) * 0.5)
-	var bx = clampi(roundi(badge_pos.x), 10, maxi(10, floori(r.size.x) - badge_w - 10))
-	var by = clampi(roundi(badge_pos.y), 10, maxi(10, floori(r.size.y) - badge_h - 10))
+	var bx = clampi(roundi(badge_pos.x), 14, maxi(14, floori(r.size.x) - badge_w - 14))
+	var by = clampi(roundi(badge_pos.y), 14, maxi(14, floori(r.size.y) - badge_h - 14))
+	# Evitar que la insignia tape el HUD inferior izquierdo, el recuadro superior izquierdo o el minimapa.
+	if bx < 575 and by + badge_h > floori(r.size.y) - 168:
+		by = maxi(14, floori(r.size.y) - 168 - badge_h)
+	elif bx < 490 and by < 104:
+		by = 104
+	elif bx + badge_w > floori(r.size.x) - 275 and by < 192:
+		by = 192
 	# Marco pixelado doble: 2px #0B0912 exterior + 2px #F2C14E oro + 2px #9A631B acento interior.
 	lienzo.draw_rect(Rect2(bx - 4, by - 4, badge_w + 8, badge_h + 8), CONTORNO)
 	lienzo.draw_rect(Rect2(bx - 2, by - 2, badge_w + 4, badge_h + 4), DORADO)

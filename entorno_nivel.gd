@@ -151,8 +151,8 @@ func _decorar_plataformas_capa2() -> void:
 		var box := cs_box.shape as BoxShape3D
 		var sz := box.size * cs_box.scale
 		var offset := cs_box.position
-		# Posicion +Z sobre el borde visual del bloque de piedra (minimo box.size.z * 0.5 + 0.02).
-		var z_frente := maxf(sz.z * 0.5 + 0.02, 1.515)
+		# Posicion +Z sobre el borde visual del bloque de piedra adelgazado (z ~ +0.57).
+		var z_frente := 0.58
 
 		var liston_sup := MeshInstance3D.new()
 		liston_sup.name = "TrimSuperior"
