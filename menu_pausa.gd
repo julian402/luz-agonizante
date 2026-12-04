@@ -1,12 +1,17 @@
 extends CanvasLayer
 
-# Menu de pausa (Esc): Reanudar, Reiniciar, Salir.
-# Se arma en codigo, con los colores del juego: fondo oscuro, dorado de las antorchas y morado de la sombra.
+# Menu de pausa (Esc): Reanudar, Reiniciar, Menú principal, Salir.
+# Estilo pixel-art con UiPixel: marcos 9-slice, fuente bitmap y llama pixelada.
 # No se abre durante una cinematica ni con la partida terminada; con el mapa abierto, Esc cierra el mapa.
 
-const DORADO = Color("#F2C14E")
-const MORADO = Color(0.62, 0.42, 1.0)
-const OSCURO = Color(0.04, 0.03, 0.07)
+const DORADO := Color("#F2C14E")
+const MORADO := Color("#6B3FA0")
+const TEXTO := Color("#ECE8DF")
+const SUBTEXTO := Color("#B5AFC6")
+const LLAMA_BASE := Color("#9A631B")
+const LLAMA_NARANJA := Color("#E8833A")
+const LLAMA_ORO := Color("#F2C14E")
+const LLAMA_CENTRO := Color("#FFE394")
 
 var abierto = false
 var tiempo = 0.0
@@ -71,8 +76,21 @@ func _reiniciar():
 	if partida != null:
 		partida.reiniciar()
 	else:
+		Engine.time_scale = 1.0
 		get_tree().paused = false
 		get_tree().reload_current_scene()
+
+
+func _ir_al_menu():
+	abierto = false
+	raiz.visible = false
+	var partida = get_tree().get_first_node_in_group("partida")
+	if partida != null and partida.has_method("ir_al_menu"):
+		partida.ir_al_menu()
+	else:
+		Engine.time_scale = 1.0
+		get_tree().paused = false
+		get_tree().change_scene_to_file("res://menu_principal.tscn")
 
 
 func _salir():
@@ -99,41 +117,25 @@ func _actualizar_info():
 	info.text = "\n".join(lineas)
 
 
-func _estilo(fondo_c, borde_c, ancho_borde = 2):
-	var s = StyleBoxFlat.new()
-	s.bg_color = fondo_c
-	s.border_color = borde_c
-	s.set_border_width_all(ancho_borde)
-	s.set_corner_radius_all(6)
-	s.content_margin_left = 18
-	s.content_margin_right = 18
-	s.content_margin_top = 10
-	s.content_margin_bottom = 10
-	return s
-
-
 func _armar():
 	raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(raiz)
-	fondo.color = Color(0.0, 0.0, 0.02, 0.72)
+	fondo.color = Color(0.02, 0.01, 0.04, 0.78)
 	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	raiz.add_child(fondo)
-	# Vineta: borde morado que respira.
+
+	# Vineta pixelada: rectangulos morados escalonados de 4px.
 	vineta.set_anchors_preset(Control.PRESET_FULL_RECT)
 	vineta.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vineta.draw.connect(func():
-		var r = vineta.get_rect()
-		var a = 0.18 + 0.06 * sin(tiempo * 2.0)
-		for i in 12:
-			var g = i * 6.0
-			vineta.draw_rect(Rect2(Vector2(g, g), r.size - Vector2(g, g) * 2), Color(MORADO, a * (1.0 - i / 12.0) * 0.35), false, 6.0))
+	vineta.draw.connect(_dibujar_vineta)
 	raiz.add_child(vineta)
 
 	var centro = CenterContainer.new()
 	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
 	raiz.add_child(centro)
-	caja.add_theme_stylebox_override("panel", _estilo(Color(OSCURO, 0.96), Color(DORADO, 0.75), 2))
-	caja.custom_minimum_size = Vector2(440, 0)
+
+	caja.add_theme_stylebox_override("panel", UiPixel.panel("oro", 18))
+	caja.custom_minimum_size = Vector2(460, 0)
 	caja.resized.connect(func(): caja.pivot_offset = caja.size * 0.5)
 	centro.add_child(caja)
 
@@ -141,80 +143,146 @@ func _armar():
 	col.add_theme_constant_override("separation", 12)
 	caja.add_child(col)
 
-	# Llamita animada arriba del titulo.
-	llama.custom_minimum_size = Vector2(0, 46)
+	# Llamita pixelada animada arriba del titulo.
+	llama.custom_minimum_size = Vector2(0, 48)
 	llama.draw.connect(_dibujar_llama)
 	col.add_child(llama)
 
-	var titulo = _texto("PAUSA", 44, DORADO)
+	var titulo = _texto("PAUSA", 40, DORADO)
 	col.add_child(titulo)
-	var sub = _texto("LUZ AGONIZANTE", 15, Color(1, 1, 1, 0.55))
+	var sub = _texto("LUZ AGONIZANTE", 14, SUBTEXTO)
 	col.add_child(sub)
 
 	var raya = ColorRect.new()
-	raya.color = Color(DORADO, 0.35)
+	raya.color = Color(DORADO, 0.5)
 	raya.custom_minimum_size = Vector2(0, 2)
 	col.add_child(raya)
 
-	info.add_theme_font_size_override("font_size", 16)
-	info.add_theme_color_override("font_color", Color(0.85, 0.85, 0.95))
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	UiPixel.estilizar_label(info, 16, TEXTO)
 	col.add_child(info)
 
-	var lista = [["REANUDAR", cerrar], ["REINICIAR", _reiniciar]]
+	var lista = [
+		["REANUDAR", cerrar],
+		["REINICIAR", _reiniciar],
+		["MENÚ PRINCIPAL", _ir_al_menu],
+	]
 	if not OS.has_feature("web"):   # en el navegador no se puede cerrar la pestaña desde el juego
 		lista.append(["SALIR", _salir])
+
 	for par in lista:
-		var b = Button.new()
-		b.text = par[0]
-		b.custom_minimum_size = Vector2(0, 48)
-		b.add_theme_font_size_override("font_size", 22)
-		b.add_theme_color_override("font_color", Color(0.92, 0.9, 0.85))
-		b.add_theme_color_override("font_hover_color", OSCURO)
-		b.add_theme_color_override("font_focus_color", OSCURO)
-		b.add_theme_color_override("font_pressed_color", OSCURO)
-		b.add_theme_color_override("font_hover_pressed_color", OSCURO)
-		b.add_theme_stylebox_override("normal", _estilo(Color(0.1, 0.08, 0.14), Color(MORADO, 0.5), 1))
-		b.add_theme_stylebox_override("hover", _estilo(DORADO, DORADO.lightened(0.3), 2))
-		b.add_theme_stylebox_override("focus", _estilo(DORADO, DORADO.lightened(0.3), 2))
-		b.add_theme_stylebox_override("pressed", _estilo(DORADO.darkened(0.2), DORADO, 2))
+		var b = UiPixel.crear_boton(par[0], 20)
+		b.custom_minimum_size = Vector2(0, 46)
 		b.pressed.connect(par[1])
 		b.mouse_entered.connect(b.grab_focus)
 		col.add_child(b)
 		botones.append(b)
 
-	var ayuda = _texto("ESC: reanudar    FLECHAS: elegir    ENTER: aceptar", 13, Color(1, 1, 1, 0.45))
+	var ayuda = _texto("ESC: reanudar  ·  FLECHAS: elegir  ·  ENTER: aceptar", 12, SUBTEXTO)
 	col.add_child(ayuda)
-	var controles = _texto("A/D moverse · ESPACIO saltar · SHIFT esquivar · J atacar · K estallido · M mapa", 13, Color(DORADO, 0.6))
+	var controles = _texto("A/D moverse · ESPACIO saltar · SHIFT esquivar · J atacar · K estallido · M mapa", 12, Color(DORADO, 0.85))
 	controles.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(controles)
+
+	UiPixel.aplicar_pixel(raiz)
 
 
 func _texto(t, tam, color):
 	var l = Label.new()
 	l.text = t
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", tam)
-	l.add_theme_color_override("font_color", color)
-	l.add_theme_color_override("font_outline_color", Color.BLACK)
-	l.add_theme_constant_override("outline_size", 6)
+	UiPixel.estilizar_label(l, tam, color)
 	return l
 
 
-# La llama de Ceniza: se mueve un poco, como una vela.
+func _dibujar_vineta():
+	var r = vineta.get_rect()
+	var a = 0.22 + 0.06 * sin(tiempo * 2.0)
+	for i in 10:
+		var g = float(i * 8)
+		var w = floorf(r.size.x - g * 2.0)
+		var h = floorf(r.size.y - g * 2.0)
+		if w <= 0.0 or h <= 0.0:
+			break
+		var alfa_q = floorf(a * (1.0 - float(i) / 10.0) * 0.4 * 8.0) / 8.0
+		vineta.draw_rect(Rect2(g, g, w, h), Color(MORADO, alfa_q), false, 4.0)
+
+
+# Llama pixel-art en rejilla de 4px (sin poligonos suavizados).
 func _dibujar_llama():
-	var c = Vector2(llama.size.x * 0.5, 40)
-	var mueve = sin(tiempo * 7.0) * 1.5
-	for capa in [[20.0, Color(DORADO, 0.18)], [15.0, Color("#E8833A")], [10.0, DORADO], [5.0, Color(1, 0.95, 0.8)]]:
-		var r = capa[0]
-		var puntos = PackedVector2Array()
-		for k in 20:
-			var a = TAU * k / 20.0
-			var p = Vector2(sin(a) * r * 0.62, -cos(a) * r * 0.75)
-			if p.y < 0.0:
-				p.x *= 1.0 + p.y / (r * 1.5)
-				p.y *= 1.6
-				p.x += mueve * (-p.y / (r * 1.2))
-			puntos.append(c + p + Vector2(0, -r * 0.4))
-		llama.draw_colored_polygon(puntos, capa[1])
+	var px = 4.0
+	var cx = floorf((llama.size.x * 0.5) / px) * px
+	var base_y = floorf((llama.size.y - 4.0) / px) * px
+	var cuadro = int(floor(tiempo * 8.0)) % 4
+	var paleta = {
+		"B": LLAMA_BASE,
+		"N": LLAMA_NARANJA,
+		"O": LLAMA_ORO,
+		"C": LLAMA_CENTRO,
+	}
+	var fotogramas = [
+		[
+			"....O....",
+			"...NO....",
+			"...OON...",
+			"..NOOON..",
+			"..NOCON..",
+			".NOCCCON.",
+			".NOCCCON.",
+			".NOOOOON.",
+			"..NBBBN..",
+			"...BBB...",
+		],
+		[
+			"...O.....",
+			"....ON...",
+			"...NOO...",
+			"..NOOON..",
+			"..NOCON..",
+			".NOCCCON.",
+			".NOCCCON.",
+			".NOOOOON.",
+			"..NBBBN..",
+			"...BBB...",
+		],
+		[
+			".....O...",
+			"...NO....",
+			"...OON...",
+			"..NOOON..",
+			"..NOCON..",
+			".NOCCCON.",
+			".NOCCCON.",
+			".NOOOOON.",
+			"..NBBBN..",
+			"...BBB...",
+		],
+		[
+			"....O....",
+			"...NOO...",
+			"...OON...",
+			"..NOOON..",
+			"..NOCON..",
+			".NOCCCON.",
+			".NOCCCON.",
+			".NOOOOON.",
+			"..NBBBN..",
+			"...BBB...",
+		],
+	]
+	var matriz = fotogramas[cuadro]
+	var filas = matriz.size()
+	for r in filas:
+		var linea: String = matriz[r]
+		var gy = filas - 1 - r
+		for c in linea.length():
+			var ch := linea[c]
+			if ch == ".":
+				continue
+			var gx = c - 4
+			llama.draw_rect(Rect2(cx + gx * px, base_y - gy * px, px, px), paleta[ch])
+	# Chispa pixelada ascendente
+	var chispa_y = 9 + (cuadro % 3)
+	var chispa_x = -1 if cuadro < 2 else 1
+	llama.draw_rect(Rect2(cx + chispa_x * px, base_y - chispa_y * px, px, px), LLAMA_CENTRO)

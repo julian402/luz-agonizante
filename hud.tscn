@@ -46,10 +46,12 @@ corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
 [node name="HUD" type="CanvasLayer"]
+process_mode = 3
 script = ExtResource("1_hud")
 
 [node name="Borde" type="TextureRect" parent="."]
 modulate = Color(1, 1, 1, 0)
+texture_filter = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -61,13 +63,14 @@ expand_mode = 1
 stretch_mode = 0
 
 [node name="Lenta" type="ProgressBar" parent="."]
+texture_filter = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 20.0
-offset_top = -104.0
-offset_right = 516.0
-offset_bottom = -80.0
+offset_left = 60.0
+offset_top = -109.0
+offset_right = 540.0
+offset_bottom = -85.0
 grow_vertical = 0
 mouse_filter = 2
 theme_override_styles/background = SubResource("FondoBarra")
@@ -76,13 +79,14 @@ value = 100.0
 show_percentage = false
 
 [node name="Vida" type="ProgressBar" parent="."]
+texture_filter = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 20.0
-offset_top = -104.0
-offset_right = 516.0
-offset_bottom = -80.0
+offset_left = 60.0
+offset_top = -109.0
+offset_right = 540.0
+offset_bottom = -85.0
 grow_vertical = 0
 mouse_filter = 2
 theme_override_styles/background = SubResource("SinFondo")
@@ -91,36 +95,40 @@ value = 100.0
 show_percentage = false
 
 [node name="Numero" type="Label" parent="."]
+texture_filter = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 20.0
-offset_top = -104.0
-offset_right = 516.0
-offset_bottom = -80.0
+offset_left = 60.0
+offset_top = -109.0
+offset_right = 540.0
+offset_bottom = -85.0
 grow_vertical = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 16
 text = "100 / 100"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Zona" type="Label" parent="."]
+texture_filter = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 22.0
-offset_top = -134.0
-offset_right = 516.0
-offset_bottom = -106.0
+offset_left = 48.0
+offset_top = -148.0
+offset_right = 540.0
+offset_bottom = -120.0
 grow_vertical = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 16
 text = "A SALVO"
+vertical_alignment = 1
 
 [node name="Habilidades" type="Control" parent="."]
+texture_filter = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -131,6 +139,7 @@ script = ExtResource("2_habilidades")
 
 [node name="Fin" type="Label" parent="."]
 visible = false
+texture_filter = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -138,7 +147,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 12
-theme_override_font_sizes/font_size = 64
+theme_override_font_sizes/font_size = 44
 horizontal_alignment = 1
 vertical_alignment = 1
 text = "GANASTE"

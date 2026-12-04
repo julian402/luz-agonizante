@@ -2,12 +2,21 @@
 
 [ext_resource type="Script" path="res://barra_enemigo.gd" id="1_barra"]
 
+[sub_resource type="QuadMesh" id="BordeMalla"]
+size = Vector2(1.12, 0.22)
+
+[sub_resource type="StandardMaterial3D" id="BordeMat"]
+shading_mode = 0
+albedo_color = Color(0.043, 0.035, 0.071, 1)
+no_depth_test = true
+render_priority = 0
+
 [sub_resource type="QuadMesh" id="FondoMalla"]
-size = Vector2(1.08, 0.18)
+size = Vector2(1.06, 0.16)
 
 [sub_resource type="StandardMaterial3D" id="FondoMat"]
 shading_mode = 0
-albedo_color = Color(0.05, 0.05, 0.07, 1)
+albedo_color = Color(0.24, 0.19, 0.14, 1)
 no_depth_test = true
 render_priority = 1
 
@@ -23,7 +32,13 @@ render_priority = 2
 [node name="BarraEnemigo" type="Node3D"]
 script = ExtResource("1_barra")
 
+[node name="Borde" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("BordeMalla")
+surface_material_override/0 = SubResource("BordeMat")
+
 [node name="Fondo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.005)
 cast_shadow = 0
 mesh = SubResource("FondoMalla")
 surface_material_override/0 = SubResource("FondoMat")

@@ -27,9 +27,6 @@ func _ready():
 
 func _physics_process(delta):
 	if estado != Estado.JUGANDO:
-		reloj -= delta
-		if reloj <= 0.001:
-			reiniciar()
 		return
 	# Con el mapa abierto o en una cinematica el reloj no corre.
 	if get_tree().paused:
@@ -77,10 +74,11 @@ func avisar_hud(motivo, usado):
 	if hud == null:
 		return
 	var reloj_texto = "%d:%02d" % [int(usado) / 60, int(usado) % 60]
-	if estado == Estado.GANO:
-		hud.mostrar_fin("GANASTE", "Tiempo " + reloj_texto, Color("#F2C14E"))
+	var gano = estado == Estado.GANO
+	if gano:
+		hud.mostrar_fin("GANASTE", "Tiempo " + reloj_texto, Color("#F2C14E"), true)
 	else:
-		hud.mostrar_fin("PERDISTE", motivo + " · " + reloj_texto, Color("#E8433A"))
+		hud.mostrar_fin("PERDISTE", motivo + " · " + reloj_texto, Color("#E8433A"), false)
 
 func reiniciar():
 	Engine.time_scale = 1.0
@@ -88,3 +86,8 @@ func reiniciar():
 	# Primero quitar la pausa: si no, la escena nueva nace congelada.
 	get_tree().paused = false
 	get_tree().reload_current_scene()
+
+func ir_al_menu():
+	Engine.time_scale = 1.0
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://menu_principal.tscn")

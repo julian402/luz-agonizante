@@ -18,7 +18,8 @@ const DORADO = Color("#F2C14E")
 const ROJO = Color("#E8433A")
 const VERDE = Color("#7BD389")
 const MORADO = Color(0.7, 0.5, 1.0)
-const FONDO = Color(0, 0, 0, 0.7)
+const CONTORNO = Color("#0B0912")
+const FONDO = Color(0.03, 0.02, 0.05, 0.92)
 const NIEBLA = Color(0.22, 0.17, 0.36, 0.85)   # celdas recorridas (el aire por donde se camina)
 # Donde va el nombre de cada etapa en el mapa grande (metros).
 const ANCLAS = [Vector2(24, 6), Vector2(88, 15), Vector2(162, 6), Vector2(146, -23)]
@@ -35,7 +36,10 @@ var etapas = null
 var etapa_vista = -1    # con que etapa se armaron las piezas
 var abierto = false
 var tiempo = 0.0
-var fuente = null
+var fuente: Font = null
+var panel_oro: StyleBoxTexture = null
+var panel_piedra: StyleBoxTexture = null
+var iconos_tex: Dictionary = {}
 @onready var lienzo = Control.new()
 
 
@@ -43,7 +47,19 @@ func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 5
 	add_to_group("mapa")
-	fuente = ThemeDB.fallback_font
+	fuente = UiPixel.fuente()
+	panel_oro = UiPixel.panel("oro", 0)
+	panel_piedra = UiPixel.panel("piedra", 6)
+	iconos_tex = {
+		"tu": UiPixel.tex("ico_ceniza"),
+		"antorcha": UiPixel.tex("ico_antorcha"),
+		"llave": UiPixel.tex("ico_llave"),
+		"sello": UiPixel.tex("ico_sello"),
+		"enemigo": UiPixel.tex("ico_craneo"),
+		"jefe": UiPixel.tex("ico_jefe"),
+		"boveda": UiPixel.tex("ico_cofre"),
+	}
+	lienzo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	lienzo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	lienzo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lienzo.draw.connect(_dibujar)
@@ -94,6 +110,10 @@ func leer_nivel():
 	var cofre = nivel.find_child("CofreBoveda", true, false)
 	if cofre != null:
 		boveda = Vector2(cofre.global_position.x, cofre.global_position.y)
+	if etapas == null:
+		etapas = get_tree().get_first_node_in_group("etapas")
+	if not vistas.is_empty() or (etapas != null):
+		rehacer_piezas()
 	print("mapa: ", rects.size(), " piezas de nivel, ", antorchas.size(), " antorchas")
 
 
@@ -186,9 +206,17 @@ func _dibujar():
 		_dibujar_mini(pantalla)
 
 
+func _rect_int(r: Rect2) -> Rect2:
+	var x0 = floori(r.position.x)
+	var y0 = floori(r.position.y)
+	var x1 = ceili(r.end.x)
+	var y1 = ceili(r.end.y)
+	return Rect2(x0, y0, maxi(1, x1 - x0), maxi(1, y1 - y0))
+
+
 func _dibujar_mini(pantalla):
-	var caja = Rect2(Vector2(pantalla.x - tamano_mini.x - 20, 20), tamano_mini)
-	lienzo.draw_rect(caja.grow(3), Color(0.85, 0.72, 0.42, 0.6), false, 2.0)
+	var caja = Rect2(floori(pantalla.x - tamano_mini.x - 20.0), 20, roundi(tamano_mini.x), roundi(tamano_mini.y))
+	lienzo.draw_style_box(panel_oro, caja.grow(6))
 	lienzo.draw_rect(caja, FONDO)
 	if jugador == null:
 		return
@@ -197,23 +225,27 @@ func _dibujar_mini(pantalla):
 	for pieza in piezas:
 		var r = pieza[0]
 		var esq = a_pantalla.call(Vector2(r.position.x, r.end.y))
-		var rr = Rect2(esq, r.size * escala_mini).intersection(caja)
+		var rr = _rect_int(Rect2(esq, r.size * escala_mini)).intersection(caja)
 		if rr.has_area():
 			lienzo.draw_rect(rr, pieza[1])
-	_iconos(a_pantalla, caja, 1.0, false)
-	# Flecha al objetivo si queda fuera del minimapa.
+	_iconos(a_pantalla, caja.grow(-4), 1.0, false)
+	# Flecha pixelada al objetivo si queda fuera del minimapa.
 	var obj = _objetivo()
 	if obj != null:
 		var p = a_pantalla.call(obj)
-		if not caja.grow(-6).has_point(p):
+		if not caja.grow(-8).has_point(p):
 			var dir = (p - caja.get_center()).normalized()
-			var borde = _al_borde(caja.grow(-12), caja.get_center(), dir)
-			_flecha(borde, dir, 9.0, DORADO.lerp(Color.WHITE, 0.3 + 0.3 * sin(tiempo * 6.0)))
-	lienzo.draw_string(fuente, caja.position + Vector2(6, caja.size.y - 6), "M: MAPA", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.7))
+			var borde = _al_borde(caja.grow(-14), caja.get_center(), dir)
+			_flecha(borde, dir, DORADO.lerp(Color.WHITE, 0.3 + 0.3 * sin(tiempo * 6.0)))
+	var tag_rect = Rect2(caja.position.x + 4, caja.end.y - 20, 62, 16)
+	lienzo.draw_rect(tag_rect, Color(0.04, 0.03, 0.07, 0.85))
+	var pos_m = Vector2(caja.position.x + 8, caja.end.y - 7)
+	lienzo.draw_string_outline(fuente, pos_m, "M: MAPA", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 2, CONTORNO)
+	lienzo.draw_string(fuente, pos_m, "M: MAPA", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#ECE8DF"))
 
 
 func _dibujar_completo(pantalla):
-	lienzo.draw_rect(Rect2(Vector2.ZERO, pantalla), Color(0.02, 0.02, 0.04, 1.0))
+	lienzo.draw_rect(Rect2(0, 0, ceili(pantalla.x), ceili(pantalla.y)), Color(0.02, 0.01, 0.04, 1.0))
 	var margen = Vector2(50, 120)
 	var area = Rect2(margen, pantalla - margen * 2)
 	var escala = minf(area.size.x / maxf(mundo.size.x, 1.0), area.size.y / maxf(mundo.size.y, 1.0))
@@ -222,14 +254,17 @@ func _dibujar_completo(pantalla):
 	for pieza in piezas:
 		var r = pieza[0]
 		var esq = a_pantalla.call(Vector2(r.position.x, r.end.y))
-		lienzo.draw_rect(Rect2(esq, r.size * escala).grow(0.3), pieza[1])
+		lienzo.draw_rect(_rect_int(Rect2(esq, r.size * escala)), pieza[1])
 	_nombres_etapas(a_pantalla)
-	_iconos(a_pantalla, Rect2(Vector2.ZERO, pantalla), 1.4, true)
+	_iconos(a_pantalla, Rect2(Vector2.ZERO, pantalla), 1.5, true)
 	# Encabezado: titulo, etapa y objetivo.
-	lienzo.draw_string(fuente, Vector2(0, 46), "MAPA DE LAS RUINAS", HORIZONTAL_ALIGNMENT_CENTER, pantalla.x, 30, DORADO)
+	var pw = roundi(pantalla.x)
+	lienzo.draw_string_outline(fuente, Vector2(0, 46), "MAPA DE LAS RUINAS", HORIZONTAL_ALIGNMENT_CENTER, pw, 30, 5, CONTORNO)
+	lienzo.draw_string(fuente, Vector2(0, 46), "MAPA DE LAS RUINAS", HORIZONTAL_ALIGNMENT_CENTER, pw, 30, DORADO)
 	if etapas != null:
 		var linea = etapas.panel_etapa.text + "     " + etapas.panel_objetivo.text
-		lienzo.draw_string(fuente, Vector2(0, 82), linea, HORIZONTAL_ALIGNMENT_CENTER, pantalla.x, 19, Color(1, 1, 1, 0.9))
+		lienzo.draw_string_outline(fuente, Vector2(0, 82), linea, HORIZONTAL_ALIGNMENT_CENTER, pw, 18, 3, CONTORNO)
+		lienzo.draw_string(fuente, Vector2(0, 82), linea, HORIZONTAL_ALIGNMENT_CENTER, pw, 18, Color("#ECE8DF"))
 	_leyenda(pantalla)
 
 
@@ -249,32 +284,44 @@ func _nombres_etapas(a_pantalla):
 			color = DORADO
 		var p = a_pantalla.call(ANCLAS[i])
 		var t1 = str(i + 1) + ". " + e["nombre"]
-		var ancho = maxf(fuente.get_string_size(t1, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x, fuente.get_string_size(estado, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x) + 20
-		var caja = Rect2(p - Vector2(ancho * 0.5, 22), Vector2(ancho, 44))
-		lienzo.draw_rect(caja, Color(0.03, 0.03, 0.06, 0.85))
-		lienzo.draw_rect(caja, Color(color, 0.8), false, 2.0 if i == etapas.actual else 1.0)
-		lienzo.draw_string(fuente, caja.position + Vector2(0, 19), t1, HORIZONTAL_ALIGNMENT_CENTER, ancho, 16, Color.WHITE if i <= etapas.actual else Color(1, 1, 1, 0.5))
-		lienzo.draw_string(fuente, caja.position + Vector2(0, 37), estado, HORIZONTAL_ALIGNMENT_CENTER, ancho, 13, color)
+		var ancho = roundi(maxf(fuente.get_string_size(t1, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x, fuente.get_string_size(estado, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x)) + 24
+		var caja = Rect2(roundi(p.x - ancho * 0.5), roundi(p.y - 22), ancho, 44)
+		lienzo.draw_style_box(panel_piedra, caja)
+		lienzo.draw_rect(caja, Color(color, 0.95 if i == etapas.actual else 0.75), false, 2.0)
+		var pos_t1 = Vector2(caja.position.x, caja.position.y + 18)
+		var pos_est = Vector2(caja.position.x, caja.position.y + 35)
+		var c_tit = Color("#ECE8DF") if i <= etapas.actual else Color(0.85, 0.85, 0.9, 0.55)
+		lienzo.draw_string_outline(fuente, pos_t1, t1, HORIZONTAL_ALIGNMENT_CENTER, ancho, 14, 3, CONTORNO)
+		lienzo.draw_string(fuente, pos_t1, t1, HORIZONTAL_ALIGNMENT_CENTER, ancho, 14, c_tit)
+		lienzo.draw_string_outline(fuente, pos_est, estado, HORIZONTAL_ALIGNMENT_CENTER, ancho, 12, 2, CONTORNO)
+		lienzo.draw_string(fuente, pos_est, estado, HORIZONTAL_ALIGNMENT_CENTER, ancho, 12, color)
 
 
 func _leyenda(pantalla):
-	var cosas = [["tu", "Ceniza (tú)"], ["objetivo", "Objetivo"], ["sello", "Salida cerrada"], ["antorcha", "Antorcha (a salvo)"], ["llave", "Llave"], ["enemigo", "Enemigo pendiente"], ["jefe", "Sombra Madre"]]
-	var tam = 15
+	var cosas = [["tu", "Ceniza (tú)"], ["objetivo", "Objetivo"], ["sello", "Salida"], ["antorcha", "Antorcha"], ["llave", "Llave"], ["enemigo", "Enemigo"], ["boveda", "Bóveda"], ["jefe", "Sombra Madre"]]
+	var tam = 14
 	var anchos = []
 	var total = 0.0
 	for c in cosas:
-		var w = 26.0 + fuente.get_string_size(c[1], HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x + 26.0
+		var w = 24.0 + ceilf(fuente.get_string_size(c[1], HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x) + 18.0
 		anchos.append(w)
 		total += w
-	var x = (pantalla.x - total) * 0.5
-	var y = pantalla.y - 52
-	lienzo.draw_rect(Rect2(x - 14, y - 20, total + 28, 40), Color(1, 1, 1, 0.05))
+	var x = roundi((pantalla.x - total) * 0.5)
+	var y = roundi(pantalla.y - 54)
+	var caja_ley = Rect2(x - 16, y - 20, roundi(total) + 24, 40)
+	lienzo.draw_style_box(panel_piedra, caja_ley)
+	var cx = float(x)
 	for i in cosas.size():
-		_icono(cosas[i][0], Vector2(x + 9, y), 1.0)
-		lienzo.draw_string(fuente, Vector2(x + 24, y + 5), cosas[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, tam, Color(1, 1, 1, 0.85))
-		x += anchos[i]
+		_icono(cosas[i][0], Vector2(roundi(cx + 8), y), 1.0)
+		var pos_txt = Vector2(roundi(cx + 22), y + 5)
+		lienzo.draw_string_outline(fuente, pos_txt, cosas[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 2, CONTORNO)
+		lienzo.draw_string(fuente, pos_txt, cosas[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, tam, Color("#ECE8DF"))
+		cx += anchos[i]
 	var vistas_pct = mini(100, roundi(100.0 * vistas.size() / maxi(1, int(ceil(mundo.size.x / celda) * ceil(mundo.size.y / celda)))))
-	lienzo.draw_string(fuente, Vector2(0, pantalla.y - 14), "Explorado: %d%%      M: volver al juego" % vistas_pct, HORIZONTAL_ALIGNMENT_CENTER, pantalla.x, 14, Color(1, 1, 1, 0.55))
+	var pie = "Explorado: %d%%      M: volver al juego" % vistas_pct
+	var pos_pie = Vector2(0, roundi(pantalla.y - 12))
+	lienzo.draw_string_outline(fuente, pos_pie, pie, HORIZONTAL_ALIGNMENT_CENTER, roundi(pantalla.x), 14, 2, CONTORNO)
+	lienzo.draw_string(fuente, pos_pie, pie, HORIZONTAL_ALIGNMENT_CENTER, roundi(pantalla.x), 14, Color(0.85, 0.85, 0.9, 0.7))
 
 
 func _objetivo():
@@ -295,7 +342,7 @@ func _iconos(a_pantalla, limite, tam, grande):
 	if boveda != null and visto(boveda):
 		var p = a_pantalla.call(boveda)
 		if limite.has_point(p):
-			lienzo.draw_rect(Rect2(p - Vector2(4, 4) * tam, Vector2(8, 8) * tam), Color("#C98A3B"))
+			_icono("boveda", p, tam)
 	# Enemigos que faltan, solo en la etapa de "derrota N".
 	if etapas != null and etapas.ETAPAS[etapas.actual]["tipo"] == "matar" and not etapas.hecho:
 		for e in etapas.enemigos_vivos():
@@ -313,9 +360,10 @@ func _iconos(a_pantalla, limite, tam, grande):
 		var med = Vector2(s.caja.x, s.caja.y) * 0.5
 		var p0 = a_pantalla.call(Vector2(sp.x - med.x, sp.y + med.y))
 		var p1 = a_pantalla.call(Vector2(sp.x + med.x, sp.y - med.y))
-		var r = Rect2(p0, (p1 - p0).abs().max(Vector2(3, 3) * tam)).intersection(limite)
+		var r = _rect_int(Rect2(p0, (p1 - p0).abs().max(Vector2(4, 4) * tam))).intersection(limite)
 		if r.has_area():
-			lienzo.draw_rect(r, Color(MORADO, 0.6 + 0.3 * sin(tiempo * 4.0)))
+			lienzo.draw_rect(r, Color(MORADO, 0.65 + 0.3 * sin(tiempo * 4.0)))
+			lienzo.draw_rect(r, CONTORNO, false, 1.0)
 			if grande and de_esta:
 				_etiqueta(r.get_center() + Vector2(0, -r.size.y * 0.5 - 12), "SALIDA", MORADO)
 	for l in get_tree().get_nodes_in_group("llaves"):
@@ -330,49 +378,60 @@ func _iconos(a_pantalla, limite, tam, grande):
 			var p = a_pantalla.call(mp)
 			if limite.has_point(p):
 				_icono("jefe", p, tam)
-	# Objetivo: anillo que late.
+	# Objetivo: anillo cuadrado pixelado que late.
 	var obj = _objetivo()
 	if obj != null:
 		var p = a_pantalla.call(obj)
 		if limite.has_point(p):
 			_icono("objetivo", p, tam)
 			if grande:
-				_etiqueta(p + Vector2(0, -22 * tam), "OBJETIVO", DORADO)
+				_etiqueta(p + Vector2(0, -24 * tam), "OBJETIVO", DORADO)
 	if jugador != null:
 		var p = a_pantalla.call(Vector2(jugador.global_position.x, jugador.global_position.y + 0.9))
 		_icono("tu", p, tam)
 		if grande:
-			_etiqueta(p + Vector2(0, 20 * tam), "TÚ", Color.WHITE)
+			_etiqueta(p + Vector2(0, 22 * tam), "TÚ", Color.WHITE)
+
+
+func _dibujar_tex_icono(tipo: String, p: Vector2, tam: float):
+	var t: Texture2D = iconos_tex.get(tipo, null)
+	if t == null:
+		return
+	var lado = roundi(16.0 * tam)
+	var x = roundi(p.x - lado * 0.5)
+	var y = roundi(p.y - lado * 0.5)
+	lienzo.draw_texture_rect(t, Rect2(x, y, lado, lado), false)
 
 
 func _icono(tipo, p, tam):
 	match tipo:
 		"tu":
-			var late = 1.0 + 0.25 * sin(tiempo * 6.0)
-			lienzo.draw_circle(p, 6.0 * tam * late, Color(1, 1, 1, 0.3))
-			lienzo.draw_circle(p, 3.5 * tam, Color.WHITE)
-		"antorcha":
-			lienzo.draw_circle(p, 6.0 * tam, Color(DORADO, 0.25))
-			lienzo.draw_circle(p, 2.6 * tam, DORADO)
-		"llave":
-			var d = 5.0 * tam
-			lienzo.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -d), p + Vector2(d, 0), p + Vector2(0, d), p + Vector2(-d, 0)]), Color("#FFE08A"))
-		"sello":
-			lienzo.draw_rect(Rect2(p - Vector2(2.5, 7) * tam, Vector2(5, 14) * tam), MORADO)
-		"enemigo":
-			lienzo.draw_circle(p, 3.0 * tam, ROJO)
-		"jefe":
-			_estrella(p, 7.0 * tam, ROJO)
+			var late = 1.0 + 0.2 * sin(tiempo * 6.0)
+			var rp = roundi(9.0 * tam * late)
+			lienzo.draw_rect(Rect2(roundi(p.x) - rp, roundi(p.y) - rp, rp * 2, rp * 2), Color(1, 1, 1, 0.45), false, 2.0)
+			_dibujar_tex_icono("tu", p, tam)
 		"objetivo":
 			var f = fmod(tiempo, 1.0)
-			lienzo.draw_arc(p, (6.0 + 10.0 * f) * tam, 0, TAU, 24, Color(DORADO, 1.0 - f), 2.0)
-			lienzo.draw_arc(p, 6.0 * tam, 0, TAU, 20, DORADO, 2.0)
+			var r_base = roundi(7.0 * tam)
+			var r_exp = roundi((7.0 + 9.0 * f) * tam)
+			var cx = roundi(p.x)
+			var cy = roundi(p.y)
+			lienzo.draw_rect(Rect2(cx - r_exp, cy - r_exp, r_exp * 2, r_exp * 2), Color(DORADO, 1.0 - f), false, 2.0)
+			lienzo.draw_rect(Rect2(cx - r_base, cy - r_base, r_base * 2, r_base * 2), DORADO, false, 2.0)
+		_:
+			_dibujar_tex_icono(tipo, p, tam)
 
 
 func _etiqueta(p, texto, color):
-	var w = fuente.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 10
-	lienzo.draw_rect(Rect2(p - Vector2(w * 0.5, 9), Vector2(w, 17)), Color(0, 0, 0, 0.75))
-	lienzo.draw_string(fuente, p + Vector2(-w * 0.5, 5), texto, HORIZONTAL_ALIGNMENT_CENTER, w, 13, color)
+	var w = roundi(fuente.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x) + 12
+	var bx = roundi(p.x - w * 0.5)
+	var by = roundi(p.y - 9)
+	var r = Rect2(bx, by, w, 18)
+	lienzo.draw_rect(r, Color(0.05, 0.04, 0.08, 0.9))
+	lienzo.draw_rect(r, Color(color, 0.85), false, 1.0)
+	var pos_t = Vector2(bx, by + 13)
+	lienzo.draw_string_outline(fuente, pos_t, texto, HORIZONTAL_ALIGNMENT_CENTER, w, 12, 2, CONTORNO)
+	lienzo.draw_string(fuente, pos_t, texto, HORIZONTAL_ALIGNMENT_CENTER, w, 12, color)
 
 
 func _al_borde(caja, centro, dir):
@@ -385,15 +444,17 @@ func _al_borde(caja, centro, dir):
 	return centro + dir * minf(tx, ty)
 
 
-func _flecha(p, dir, r, color):
+func _flecha(p, dir, color):
 	var lado = Vector2(-dir.y, dir.x)
-	lienzo.draw_colored_polygon(PackedVector2Array([p + dir * r, p - dir * r * 0.6 + lado * r * 0.7, p - dir * r * 0.6 - lado * r * 0.7]), color)
-
-
-func _estrella(c, r, color):
-	var puntos = PackedVector2Array()
-	for i in 10:
-		var a = -PI / 2 + i * PI / 5
-		var rr = r if i % 2 == 0 else r * 0.45
-		puntos.append(c + Vector2(cos(a), sin(a)) * rr)
-	lienzo.draw_colored_polygon(puntos, color)
+	var pts: Array[Vector2] = []
+	for k in 4:
+		var base = p - dir * (float(k) * 2.5)
+		if k == 0:
+			pts.append(base)
+		else:
+			pts.append(base + lado * (float(k) * 2.3))
+			pts.append(base - lado * (float(k) * 2.3))
+	for pt in pts:
+		lienzo.draw_rect(Rect2(roundi(pt.x) - 2, roundi(pt.y) - 2, 4, 4), CONTORNO)
+	for pt in pts:
+		lienzo.draw_rect(Rect2(roundi(pt.x) - 1, roundi(pt.y) - 1, 2, 2), color)

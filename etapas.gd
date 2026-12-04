@@ -81,6 +81,8 @@ var ultima_base = ""
 var sin_avance = 0.0                       # segundos sin que cambie el objetivo
 const RECORDAR_CADA = 90.0
 var nombre_jefe = Label.new()
+var cabecera_jefe = HBoxContainer.new()
+var aviso_icono = TextureRect.new()
 
 
 func _ready():
@@ -234,7 +236,7 @@ func actualizar_panel():
 			if guardian == null and llave != null and is_instance_valid(llave):
 				t = "¡Toma la " + e["llave_nombre"] + "!"
 	panel_objetivo.text = "◆ " + t
-	panel_objetivo.modulate = Color(0.6, 1, 0.6) if hecho else Color.WHITE
+	panel_objetivo.add_theme_color_override("font_color", Color(0.6, 1, 0.6) if hecho else Color("#ECE8DF"))
 	if panel_objetivo.text != ultimo_texto:
 		var base = panel_objetivo.text.get_slice("   (", 0)
 		var grande = base != ultima_base
@@ -261,6 +263,12 @@ func _destellar(grande):
 func mostrar_aviso(titulo_aviso = "OBJETIVO"):
 	if hecho and actual == ETAPAS.size() - 1:
 		return
+	if llave != null and is_instance_valid(llave):
+		aviso_icono.texture = UiPixel.tex("ico_llave")
+	elif actual == ETAPAS.size() - 1:
+		aviso_icono.texture = UiPixel.tex("ico_jefe")
+	else:
+		aviso_icono.texture = UiPixel.tex("ico_llama")
 	aviso.text = "◆  " + titulo_aviso + "  ◆"
 	aviso_txt.text = panel_objetivo.text.trim_prefix("◆ ")
 	aviso_caja.modulate.a = 0.0
@@ -322,6 +330,9 @@ func mostrar_cinematica(i, rotos):
 	cinematica = t
 	t_cinematica = 0.0
 	t.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	franja_arriba.visible = true
+	franja_abajo.visible = true
+	franja_abajo.position.y = get_viewport().get_visible_rect().size.y
 	t.tween_property(franja_arriba, "size:y", 70.0, 0.4)
 	t.parallel().tween_property(franja_abajo, "position:y", get_viewport().get_visible_rect().size.y - 70.0, 0.4)
 	if rotos != null and not rotos.is_empty():
@@ -363,6 +374,9 @@ func mostrar_cinematica(i, rotos):
 			entorno.fog_density = niebla
 			entorno.ambient_light_energy = ambiente
 		camara.global_position = desde
+		franja_arriba.visible = false
+		franja_abajo.visible = false
+		franja_arriba.size.y = 0.0
 		_mostrar_hud(true)
 		get_tree().paused = false
 		sin_avance = 0.0
@@ -384,6 +398,7 @@ func _actualizar_jefe():
 	var ver = jefe != null and _vivo(jefe) and actual == ETAPAS.size() - 1 and jugador != null \
 		and jefe.global_position.distance_to(jugador.global_position) < 22.0 and cinematica == null
 	barra_jefe.visible = ver
+	cabecera_jefe.visible = ver
 	nombre_jefe.visible = ver
 	if ver:
 		barra_jefe.max_value = jefe.vida_max
@@ -394,114 +409,121 @@ func _armar_interfaz():
 	capa.layer = 4
 	capa.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(capa)
-	var fuente_bonita = func(l, tam, color):
-		l.add_theme_font_size_override("font_size", tam)
-		l.add_theme_color_override("font_color", color)
-		l.add_theme_color_override("font_outline_color", Color.BLACK)
-		l.add_theme_constant_override("outline_size", maxi(6, tam / 5))
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# Recuadro del objetivo, arriba a la izquierda (la vida y la zona van abajo): fondo oscuro y borde dorado.
-	var estilo = StyleBoxFlat.new()
-	estilo.bg_color = Color(0.03, 0.02, 0.06, 0.72)
-	estilo.border_color = DORADO
-	estilo.border_width_left = 4
-	estilo.border_width_top = 1
-	estilo.border_width_bottom = 1
-	estilo.border_width_right = 1
-	estilo.border_color = Color(DORADO, 0.85)
-	estilo.set_corner_radius_all(5)
-	estilo.content_margin_left = 14
-	estilo.content_margin_right = 16
-	estilo.content_margin_top = 6
-	estilo.content_margin_bottom = 8
-	caja_objetivo.add_theme_stylebox_override("panel", estilo)
+	# Recuadro del objetivo, arriba a la izquierda (la vida y la zona van abajo): marco pixelado dorado.
+	caja_objetivo.add_theme_stylebox_override("panel", UiPixel.panel("oro", 10))
 	caja_objetivo.position = Vector2(20, 20)
 	caja_objetivo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var col = VBoxContainer.new()
-	col.add_theme_constant_override("separation", 2)
+	col.add_theme_constant_override("separation", 3)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caja_objetivo.add_child(col)
-	fuente_bonita.call(panel_etapa, 14, DORADO)
-	fuente_bonita.call(panel_objetivo, 19, Color.WHITE)
+	UiPixel.estilizar_label(panel_etapa, 14, DORADO, true)
+	UiPixel.estilizar_label(panel_objetivo, 18, Color("#ECE8DF"), true)
+	panel_etapa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel_objetivo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(panel_etapa)
 	col.add_child(panel_objetivo)
 	capa.add_child(caja_objetivo)
-	# Aviso grande arriba al centro, en una franja oscura para que se lea sobre cualquier fondo.
+	# Aviso grande arriba al centro, en marco pixelado dorado.
 	var fila = CenterContainer.new()
 	fila.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	fila.anchor_top = 0.2
 	fila.anchor_bottom = 0.2
 	fila.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	capa.add_child(fila)
-	var estilo_aviso = StyleBoxFlat.new()
-	estilo_aviso.bg_color = Color(0.03, 0.02, 0.06, 0.82)
-	estilo_aviso.border_color = Color(DORADO, 0.8)
-	estilo_aviso.border_width_top = 2
-	estilo_aviso.border_width_bottom = 2
-	estilo_aviso.set_corner_radius_all(6)
-	estilo_aviso.content_margin_left = 34
-	estilo_aviso.content_margin_right = 34
-	estilo_aviso.content_margin_top = 8
-	estilo_aviso.content_margin_bottom = 12
-	aviso_caja.add_theme_stylebox_override("panel", estilo_aviso)
+	aviso_caja.add_theme_stylebox_override("panel", UiPixel.panel("oro", 16))
 	aviso_caja.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	aviso_caja.resized.connect(func(): aviso_caja.pivot_offset = aviso_caja.size * 0.5)
 	aviso_caja.visible = false
 	fila.add_child(aviso_caja)
 	var col_aviso = VBoxContainer.new()
+	col_aviso.add_theme_constant_override("separation", 6)
 	col_aviso.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	aviso_caja.add_child(col_aviso)
-	for par in [[aviso, 18, DORADO], [aviso_txt, 26, Color.WHITE]]:
-		fuente_bonita.call(par[0], par[1], par[2])
+	var aviso_ico_wrap = CenterContainer.new()
+	aviso_ico_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	aviso_icono.texture = UiPixel.tex("ico_llama")
+	aviso_icono.custom_minimum_size = Vector2(24, 24)
+	aviso_icono.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	aviso_icono.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	aviso_icono.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	aviso_ico_wrap.add_child(aviso_icono)
+	col_aviso.add_child(aviso_ico_wrap)
+	for par in [[aviso, 18, DORADO], [aviso_txt, 24, Color("#ECE8DF")]]:
+		UiPixel.estilizar_label(par[0], par[1], par[2], true)
+		par[0].mouse_filter = Control.MOUSE_FILTER_IGNORE
 		par[0].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		col_aviso.add_child(par[0])
-	# Franjas de cine.
+	# Franjas de cine con linea dorada pixelada de 2px.
 	for f in [franja_arriba, franja_abajo]:
-		f.color = Color.BLACK
+		f.color = Color("#0B0912")
+		f.clip_contents = true
 		f.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		f.size = Vector2(4000, 70)
+		f.visible = false
 		capa.add_child(f)
+	var trim_arriba = ColorRect.new()
+	trim_arriba.color = DORADO
+	trim_arriba.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	trim_arriba.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	trim_arriba.offset_top = -2.0
+	trim_arriba.offset_bottom = 0.0
+	franja_arriba.add_child(trim_arriba)
+	var trim_abajo = ColorRect.new()
+	trim_abajo.color = DORADO
+	trim_abajo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	trim_abajo.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	trim_abajo.offset_top = 0.0
+	trim_abajo.offset_bottom = 2.0
+	franja_abajo.add_child(trim_abajo)
 	franja_arriba.size.y = 0.0
 	franja_abajo.position.y = 4000.0
 	# Titulo grande al centro.
-	for par in [[titulo, 30, DORADO, 0.36], [subtitulo, 64, Color.WHITE, 0.43], [texto_obj, 24, Color(0.9, 0.9, 1.0), 0.55]]:
+	for par in [[titulo, 30, DORADO, 0.36], [subtitulo, 60, Color("#ECE8DF"), 0.43], [texto_obj, 22, Color(0.9, 0.9, 1.0), 0.55]]:
 		var l = par[0]
-		fuente_bonita.call(l, par[1], par[2])
+		UiPixel.estilizar_label(l, par[1], par[2], true)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.set_anchors_preset(Control.PRESET_TOP_WIDE)
 		l.anchor_top = par[3]
 		l.anchor_bottom = par[3]
 		l.modulate.a = 0.0
 		capa.add_child(l)
-	fuente_bonita.call(saltar_txt, 15, Color(1, 1, 1, 0.8))
+	UiPixel.estilizar_label(saltar_txt, 16, Color(1, 1, 1, 0.85), true)
+	saltar_txt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	saltar_txt.text = "ESPACIO: saltar"
 	saltar_txt.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	saltar_txt.position = Vector2(-170, -55)
+	saltar_txt.position = Vector2(-180, -55)
 	saltar_txt.modulate.a = 0.0
 	capa.add_child(saltar_txt)
-	# Barra del jefe arriba al centro (como en Dead Cells).
-	var fondo = StyleBoxFlat.new()
-	fondo.bg_color = Color(0.05, 0.03, 0.05, 0.9)
-	fondo.set_border_width_all(2)
-	fondo.border_color = Color(0.7, 0.2, 0.2)
-	fondo.set_corner_radius_all(4)
-	var relleno = StyleBoxFlat.new()
-	relleno.bg_color = ROJO
-	relleno.set_corner_radius_all(3)
-	barra_jefe.add_theme_stylebox_override("background", fondo)
-	barra_jefe.add_theme_stylebox_override("fill", relleno)
+	# Barra del jefe arriba al centro (estilo pixel Dead Cells).
+	barra_jefe.add_theme_stylebox_override("background", UiPixel.barra_fondo())
+	barra_jefe.add_theme_stylebox_override("fill", UiPixel.barra_relleno(ROJO))
 	barra_jefe.show_percentage = false
 	barra_jefe.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	barra_jefe.size = Vector2(560, 18)
+	barra_jefe.size = Vector2(560, 20)
 	barra_jefe.position = Vector2(-280, 46)
 	barra_jefe.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	barra_jefe.visible = false
 	capa.add_child(barra_jefe)
-	fuente_bonita.call(nombre_jefe, 20, Color(1, 0.75, 0.7))
+	cabecera_jefe.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	cabecera_jefe.alignment = BoxContainer.ALIGNMENT_CENTER
+	cabecera_jefe.add_theme_constant_override("separation", 10)
+	cabecera_jefe.size = Vector2(560, 28)
+	cabecera_jefe.position = Vector2(-280, 14)
+	cabecera_jefe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cabecera_jefe.visible = false
+	var ico_jefe = TextureRect.new()
+	ico_jefe.texture = UiPixel.tex("ico_jefe")
+	ico_jefe.custom_minimum_size = Vector2(24, 24)
+	ico_jefe.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ico_jefe.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	ico_jefe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cabecera_jefe.add_child(ico_jefe)
+	UiPixel.estilizar_label(nombre_jefe, 20, Color(1, 0.78, 0.72), true)
 	nombre_jefe.text = "SOMBRA MADRE"
-	nombre_jefe.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	nombre_jefe.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nombre_jefe.size = Vector2(560, 26)
-	nombre_jefe.position = Vector2(-280, 16)
+	nombre_jefe.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	nombre_jefe.visible = false
-	capa.add_child(nombre_jefe)
+	cabecera_jefe.add_child(nombre_jefe)
+	capa.add_child(cabecera_jefe)
+	UiPixel.aplicar_pixel(capa)
