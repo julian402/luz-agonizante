@@ -92,11 +92,15 @@ func _process(delta):
 	if objetivo == null:
 		marca.visible = false
 	else:
-		marca.visible = true
-		marca.global_position = objetivo + Vector3(0, 0.12 * sin(t * 3.0), 0)
-		rombo.rotation.y = t * 2.0
 		var d = objetivo.distance_to(jugador.global_position)
-		texto.text = "OBJETIVO" if d < 12.0 else "OBJETIVO  %d m" % roundi(d)
+		if etapas != null and etapas.actual == etapas.ETAPAS.size() - 1 and d < 24.0:
+			marca.visible = false
+			objetivo = null
+		else:
+			marca.visible = true
+			marca.global_position = objetivo + Vector3(0, 0.12 * sin(t * 3.0), 0)
+			rombo.rotation.y = t * 2.0
+			texto.text = "OBJETIVO" if d < 12.0 else "OBJETIVO  %d m" % roundi(d)
 	lienzo.queue_redraw()
 
 

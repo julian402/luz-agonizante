@@ -17,34 +17,34 @@ const ETAPAS = [
 		"numero": "ETAPA 1", "nombre": "LAS TUMBAS",
 		"objetivo": "Vence al Coloso de la Cripta y toma su llave",
 		"tipo": "guardian", "guardian": "ColosoCripta", "llave_nombre": "Llave de la Cripta",
-		"vista": Rect2(0, -19, 60, 29), "inicio": Vector3(5, 0.1, 0),
-		"sellos": [[46.0, 4.75, 0.6, 9.5], [56.5, -9.75, 0.6, 8.5]],
+		"vista": Rect2(0, -19, 76.8, 29), "inicio": Vector3(6.4, 0.1, 0),
+		"sellos": [[58.88, 4.75, 0.6, 9.5], [72.32, -9.75, 0.6, 8.5]],
 	},
 	{
 		"numero": "ETAPA 2", "nombre": "LAS CATACUMBAS",
 		"objetivo": "Derrota a %d enemigos de las catacumbas",
 		"tipo": "matar", "meta": 6,
-		"vista": Rect2(44, -19, 88, 47), "inicio": Vector3(48, 0.1, 0),
-		"sellos": [[130.0, 4.25, 0.6, 8.5], [130.0, -9.75, 0.6, 8.5]],
+		"vista": Rect2(56.32, -19, 112.64, 47), "inicio": Vector3(61.44, 0.1, 0),
+		"sellos": [[166.4, 4.25, 0.6, 8.5], [166.4, -9.75, 0.6, 8.5]],
 	},
 	{
 		"numero": "ETAPA 3", "nombre": "LA GUARDIA",
 		"objetivo": "Vence al Guardián y toma la Llave del Trono",
 		"tipo": "guardian", "guardian": "ColosoMuralla", "llave_nombre": "Llave del Trono",
-		"vista": Rect2(126, -21, 68, 31), "inicio": Vector3(133, 0.1, 0),
-		"sellos": [[183.25, -19.5, 13.5, 0.6]],
+		"vista": Rect2(161.28, -21, 87.04, 31), "inicio": Vector3(170.24, 0.1, 0),
+		"sellos": [[234.56, -19.5, 17.28, 0.6]],
 	},
 	{
 		"numero": "ETAPA FINAL", "nombre": "EL TRONO DE LA SOMBRA",
 		"objetivo": "Derrota a la Sombra Madre",
 		"tipo": "jefe",
-		"vista": Rect2(96, -30, 100, 13), "inicio": Vector3(183, -27.9, 0),
+		"vista": Rect2(122.88, -30, 128, 13), "inicio": Vector3(234.24, -27.9, 0),
 		"sellos": [],
 	},
 ]
 
 @export var intro = true          # cinematica al empezar
-@export var espera_saltar = 2.0   # segundos antes de poder saltar la cinematica
+@export var espera_saltar = 0.8   # segundos antes de poder saltar la cinematica
 
 var actual = 0
 var sellos = []                   # por etapa: lista de sellos
@@ -125,11 +125,11 @@ func _ready():
 func etapa_de(p):
 	if p.y < -19.0:
 		return 3
-	if p.x < 46.0 and p.y > -5.0:
+	if p.x < 58.88 and p.y > -5.0:
 		return 0
-	if p.x < 56.5 and p.y <= -5.0:
+	if p.x < 72.32 and p.y <= -5.0:
 		return 0
-	if p.x < 130.0:
+	if p.x < 166.4:
 		return 1
 	return 2
 
@@ -308,8 +308,8 @@ func completar():
 	mostrar_cinematica(siguiente, rotos)
 
 
-# Cinematica: (si hay sellos) acerca la camara al sello y lo rompe, despues se aleja
-# para mostrar toda la etapa con su titulo, y vuelve a Ceniza.
+# Cinematica sin zoom alejado: primer plano atmosferico al iniciar (etapa 1) o ruptura cercana del sello
+# con presentacion del titulo de la siguiente etapa, conservando siempre la luz y niebla reales.
 func mostrar_cinematica(i, rotos):
 	if camara == null:
 		return
@@ -322,13 +322,6 @@ func mostrar_cinematica(i, rotos):
 	for n in [titulo, subtitulo, texto_obj, saltar_txt]:
 		n.modulate.a = 0.0
 	var desde = camara.global_position
-	var vista = e["vista"]
-	var centro = vista.get_center()
-	# Distancia para que entre todo el ancho (fov vertical 52 en 16:9 -> ~41 grados a cada lado).
-	var lejos = maxf(vista.size.x * 0.6, vista.size.y * 1.05) + 4.0
-	var punto_vista = Vector3(centro.x, centro.y + 1.0, lejos)
-	var niebla = entorno.fog_density if entorno != null else 0.0
-	var ambiente = entorno.ambient_light_energy if entorno != null else 0.0
 	var t = create_tween()
 	cinematica = t
 	t_cinematica = 0.0
@@ -336,35 +329,35 @@ func mostrar_cinematica(i, rotos):
 	franja_arriba.visible = true
 	franja_abajo.visible = true
 	franja_abajo.position.y = get_viewport().get_visible_rect().size.y
-	t.tween_property(franja_arriba, "size:y", 70.0, 0.4)
-	t.parallel().tween_property(franja_abajo, "position:y", get_viewport().get_visible_rect().size.y - 70.0, 0.4)
+	t.tween_property(franja_arriba, "size:y", 70.0, 0.35)
+	t.parallel().tween_property(franja_abajo, "position:y", get_viewport().get_visible_rect().size.y - 70.0, 0.35)
 	if rotos != null and not rotos.is_empty():
 		var s = rotos[0]
-		t.tween_property(camara, "global_position", s.global_position + Vector3(0, 1.0, 11.0), 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		t.tween_property(camara, "global_position", s.global_position + Vector3(0.0, 0.6, 12.2), 0.65).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		t.tween_callback(func():
 			for r in rotos:
 				if is_instance_valid(r):
 					r.abrir(false, self)
 			Efectos.temblar(jugador, 0.2, 0.3))
-		t.tween_interval(0.9)
-	# Se aleja: menos niebla y mas luz para que se vea la etapa entera.
-	t.tween_property(camara, "global_position", punto_vista, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	if entorno != null:
-		t.parallel().tween_property(entorno, "fog_density", 0.004, 1.4)
-		t.parallel().tween_property(entorno, "ambient_light_energy", 1.4, 1.4)
-	t.tween_property(titulo, "modulate:a", 1.0, 0.4)
-	t.tween_property(subtitulo, "modulate:a", 1.0, 0.4)
-	t.tween_property(texto_obj, "modulate:a", 1.0, 0.4)
-	t.parallel().tween_property(saltar_txt, "modulate:a", 0.7, 0.4).set_delay(0.6)
-	t.tween_interval(2.4)
-	t.tween_property(titulo, "modulate:a", 0.0, 0.3)
-	t.parallel().tween_property(subtitulo, "modulate:a", 0.0, 0.3)
-	t.parallel().tween_property(texto_obj, "modulate:a", 0.0, 0.3)
-	t.parallel().tween_property(saltar_txt, "modulate:a", 0.0, 0.3)
-	t.tween_property(camara, "global_position", desde, 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	if entorno != null:
-		t.parallel().tween_property(entorno, "fog_density", niebla, 1.0)
-		t.parallel().tween_property(entorno, "ambient_light_energy", ambiente, 1.0)
+		t.tween_interval(0.75)
+		t.tween_property(titulo, "modulate:a", 1.0, 0.3)
+		t.tween_property(subtitulo, "modulate:a", 1.0, 0.3)
+		t.tween_property(texto_obj, "modulate:a", 1.0, 0.3)
+		t.parallel().tween_property(saltar_txt, "modulate:a", 0.7, 0.3).set_delay(0.3)
+		t.parallel().tween_property(camara, "global_position", desde, 0.95).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		t.tween_interval(0.85)
+	else:
+		camara.global_position = desde + Vector3(0.0, 0.15, -1.6)
+		t.tween_property(camara, "global_position", desde, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		t.parallel().tween_property(titulo, "modulate:a", 1.0, 0.35).set_delay(0.15)
+		t.parallel().tween_property(subtitulo, "modulate:a", 1.0, 0.4).set_delay(0.3)
+		t.parallel().tween_property(texto_obj, "modulate:a", 1.0, 0.35).set_delay(0.45)
+		t.parallel().tween_property(saltar_txt, "modulate:a", 0.7, 0.35).set_delay(0.6)
+		t.tween_interval(1.5)
+	t.tween_property(titulo, "modulate:a", 0.0, 0.28)
+	t.parallel().tween_property(subtitulo, "modulate:a", 0.0, 0.28)
+	t.parallel().tween_property(texto_obj, "modulate:a", 0.0, 0.28)
+	t.parallel().tween_property(saltar_txt, "modulate:a", 0.0, 0.28)
 	t.tween_property(franja_arriba, "size:y", 0.0, 0.3)
 	t.parallel().tween_property(franja_abajo, "position:y", get_viewport().get_visible_rect().size.y, 0.3)
 	t.finished.connect(func():
@@ -373,9 +366,6 @@ func mostrar_cinematica(i, rotos):
 		for r in (rotos if rotos != null else []):
 			if is_instance_valid(r) and not r.abierto:
 				r.abrir(true)
-		if entorno != null:
-			entorno.fog_density = niebla
-			entorno.ambient_light_energy = ambiente
 		camara.global_position = desde
 		franja_arriba.visible = false
 		franja_abajo.visible = false
@@ -409,6 +399,15 @@ func _actualizar_jefe():
 			Sonido.reproducir_musica("jefe", 1.2)
 		barra_jefe.max_value = jefe.vida_max
 		barra_jefe.value = maxf(jefe.vida, 0.0)
+		if jefe.get("fase2"):
+			nombre_jefe.text = "SOMBRA MADRE  ·  FURIA ABISAL"
+			nombre_jefe.add_theme_color_override("font_color", Color("#FFD07A"))
+			var pulso = 0.5 + 0.5 * sin(reloj * 6.0)
+			barra_jefe.self_modulate = Color(1.0, 0.76, 0.42).lerp(Color(1.25, 0.55, 0.55), pulso)
+		else:
+			nombre_jefe.text = "SOMBRA MADRE"
+			nombre_jefe.add_theme_color_override("font_color", Color(1, 0.78, 0.72))
+			barra_jefe.self_modulate = Color.WHITE
 
 
 func _armar_interfaz():
