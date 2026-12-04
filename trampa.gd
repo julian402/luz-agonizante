@@ -37,10 +37,12 @@ var luz = OmniLight3D.new()
 var particulas = null
 var columna = null
 var mat_columna = null
+var jugador = null
 
 
 func _ready():
 	add_to_group("trampas")
+	jugador = get_tree().get_first_node_in_group("jugador")
 	t = fase * maxf(ciclo if ciclo > 0.0 else periodo, 0.01)
 	area.collision_layer = 0
 	area.collision_mask = 1
@@ -246,6 +248,13 @@ func _armar_chorro():
 
 func _physics_process(delta):
 	t += delta
+	if jugador != null and is_instance_valid(jugador):
+		var en_rango = global_position.distance_squared_to(jugador.global_position) <= 900.0
+		luz.visible = en_rango
+		if not en_rango:
+			if particulas != null:
+				particulas.emitting = false
+			return
 	match tipo:
 		Tipo.PINCHOS: _pinchos()
 		Tipo.HACHA: _hacha()
@@ -323,7 +332,7 @@ func _pegar(b):
 	var salud = b.get_node_or_null("Salud")
 	if salud == null or salud.es_invulnerable() or salud.vida <= 0:
 		return
-	salud.recibir_golpe(danio)
+	salud.recibir_golpe(danio, self)
 	Efectos.chispas(get_parent(), b.global_position + Vector3(0, 1, 0), ROJO if tipo != Tipo.CHORRO else MORADO, 14)
 	if lanzar > 0.0 and "velocity" in b:
 		b.velocity.y = lanzar

@@ -15,10 +15,14 @@ var parpadeando = false
 func _ready():
 	salud.golpeado.connect(_al_golpe)
 
-func _al_golpe(danio):
+func _al_golpe(danio, fuente = null):
 	var esquiva = pj.get_node_or_null("Esquivar")
 	if esquiva == null or esquiva.estado != 1:
-		_empujar_lejos()
+		if fuente != null and fuente.is_in_group("trampas"):
+			# Las trampas aplican su propio impulso (lanzar / empuje del hacha); solo limpiamos empuje despues.
+			_quitar_empuje()
+		else:
+			_empujar_lejos(fuente)
 	var cam = get_viewport().get_camera_3d()
 	if cam != null and cam.has_method("temblar"):
 		if danio >= 20:
@@ -34,15 +38,18 @@ func _al_golpe(danio):
 	if not parpadeando:
 		_parpadear()
 
-# Lejos del enemigo más cercano (el que pegó); si no hay ninguno, hacia atrás de donde mira.
-func _empujar_lejos():
+# Lejos de la fuente del golpe (enemigo/proyectil); si falta, del enemigo más cercano.
+func _empujar_lejos(fuente = null):
 	var lado = signf(pj.basis.z.x)
-	var cerca = INF
-	for e in get_tree().get_nodes_in_group("enemigos"):
-		var d = pj.global_position.distance_to(e.global_position)
-		if d < cerca:
-			cerca = d
-			lado = signf(pj.global_position.x - e.global_position.x)
+	if fuente is Node3D:
+		lado = signf(pj.global_position.x - fuente.global_position.x)
+	else:
+		var cerca = INF
+		for e in get_tree().get_nodes_in_group("enemigos"):
+			var d = pj.global_position.distance_to(e.global_position)
+			if d < cerca:
+				cerca = d
+				lado = signf(pj.global_position.x - e.global_position.x)
 	if lado == 0.0:
 		lado = 1.0
 	pj.empuje = Vector3(lado * retroceso, 0, 0)

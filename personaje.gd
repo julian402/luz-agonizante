@@ -59,6 +59,7 @@ var dagas = []          # materiales de las dagas (brillan al atacar)
 var brillo = 0.0
 var llama: CPUParticles3D
 var luz_llama: OmniLight3D
+@onready var salud = get_node_or_null("Salud")
 
 
 func _ready():
@@ -89,6 +90,7 @@ func _ready():
 	b.pj = self
 	b.ancla = func(): return _punto_de_la_cabeza(0.05) + Vector3(0, 0, 0.3)   # nuca, por fuera de la capa
 	add_child(b)
+	_iniciar_atravesar_enemigos()
 
 
 # Silueta de acción: el modelo más delgado y alto, y proporciones nuevas en el esqueleto
@@ -184,6 +186,7 @@ func _physics_process(delta):
 	_actualizar_brillos(delta)
 	soltar_plataforma = maxf(soltar_plataforma - delta, 0.0)
 	reloj_buffer_salto = maxf(reloj_buffer_salto - delta, 0.0)
+	var muerta = accion == "die" or (salud != null and salud.vida <= 0)
 
 	if is_on_floor():
 		saltos = 0
@@ -193,30 +196,31 @@ func _physics_process(delta):
 		var g = gravedad * (1.25 if velocity.y < 0.0 else 1.0)
 		velocity.y -= g * delta
 
-	if Input.is_action_just_pressed("saltar"):
-		if Input.is_action_pressed("move_down") and is_on_floor() and _sobre_plataforma():
-			soltar_plataforma = 0.24
-			velocity.y = -2.0
-			reloj_coyote = 0.0
-			reloj_buffer_salto = 0.0
-		else:
-			reloj_buffer_salto = 0.12
+	if not muerta:
+		if Input.is_action_just_pressed("saltar"):
+			if Input.is_action_pressed("move_down") and is_on_floor() and _sobre_plataforma():
+				soltar_plataforma = 0.24
+				velocity.y = -2.0
+				reloj_coyote = 0.0
+				reloj_buffer_salto = 0.0
+			else:
+				reloj_buffer_salto = 0.12
 
-	if reloj_buffer_salto > 0.0:
-		if reloj_coyote > 0.0:
-			velocity.y = sqrt(2 * gravedad * ALTURA[Estado.CORRER])
-			saltos = 1
-			reloj_coyote = 0.0
-			reloj_buffer_salto = 0.0
-			print("salto 1 · altura ", ALTURA[Estado.CORRER], " m")
-		elif saltos < 2:
-			velocity.y = sqrt(2 * gravedad * ALTURA[Estado.AIRE])
-			saltos = 2
-			reloj_buffer_salto = 0.0
-			print("salto 2 · altura ", ALTURA[Estado.AIRE], " m")
+		if reloj_buffer_salto > 0.0:
+			if reloj_coyote > 0.0:
+				velocity.y = sqrt(2 * gravedad * ALTURA[Estado.CORRER])
+				saltos = 1
+				reloj_coyote = 0.0
+				reloj_buffer_salto = 0.0
+			elif saltos < 2:
+				velocity.y = sqrt(2 * gravedad * ALTURA[Estado.AIRE])
+				saltos = 2
+				reloj_buffer_salto = 0.0
 
-	if Input.is_action_just_released("saltar") and velocity.y > 0.0:
-		velocity.y *= 0.58
+		if Input.is_action_just_released("saltar") and velocity.y > 0.0:
+			velocity.y *= 0.58
+	else:
+		reloj_buffer_salto = 0.0
 
 	# subiendo o bajando a propósito: se ignoran todas las plataformas atravesables
 	var atravesando = soltar_plataforma > 0.0 or velocity.y > 0.05
@@ -224,37 +228,38 @@ func _physics_process(delta):
 	# si no, solo se ignoran las que el cuerpo ya tiene encima de los pies
 	_actualizar_plataformas_ignoradas()
 
-	var entrada = Vector3.ZERO
-	if prueba == 0:
-		entrada.x = Input.get_axis("move_left", "move_right")
+	if muerta:
+		avance = Vector3.ZERO
+		velocity.x = empuje.x
+		velocity.z = empuje.z
 	else:
-		var input_dir = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-		entrada = Vector3(input_dir.x, 0.0, input_dir.y)
-	# solo el giro de la cámara en Y, para que la inclinación no afecte
-	var giro_cam = camara.global_rotation.y
-	var direction = entrada.rotated(Vector3.UP, giro_cam).normalized()
+		var entrada = Vector3.ZERO
+		if prueba == 0:
+			entrada.x = Input.get_axis("move_left", "move_right")
+		else:
+			var input_dir = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+			entrada = Vector3(input_dir.x, 0.0, input_dir.y)
+		# solo el giro de la cámara en Y, para que la inclinación no afecte
+		var giro_cam = camara.global_rotation.y
+		var direction = entrada.rotated(Vector3.UP, giro_cam).normalized()
 
-	var corre = Input.is_action_pressed("correr")
-	var speed = speed_correr if corre else speed_caminar
-	var objetivo = direction * speed * multiplicador
-	var paso = speed / tiempo_arranque * delta
-	avance = avance.move_toward(objetivo, paso)
-	velocity.x = avance.x + empuje.x
-	velocity.z = avance.z + empuje.z
+		var corre = Input.is_action_pressed("correr")
+		var speed = speed_correr if corre else speed_caminar
+		var objetivo = direction * speed * multiplicador
+		var paso = speed / tiempo_arranque * delta
+		avance = avance.move_toward(objetivo, paso)
+		velocity.x = avance.x + empuje.x
+		velocity.z = avance.z + empuje.z
 
-	if direction.length() > 0:
-		basis = Basis.looking_at(direction)
+		if direction.length() > 0:
+			basis = Basis.looking_at(direction)
 
-	_atravesar_enemigos()
 	move_and_slide()
 	if prueba == 0:
 		global_position.z = 0.0
 	_resbalar_del_borde(delta)
-	var antes = estado
 	estado = elegir_estado()
 	altura = ALTURA[estado]
-	if estado != antes:
-		print("estado ", Estado.keys()[estado], " · salto de ", altura, " m")
 	animar()
 	_prueba()
 
@@ -262,13 +267,33 @@ func _physics_process(delta):
 # Ceniza y los enemigos no chocan entre si: antes, al saltar mucho o con el empujon de un golpe,
 # Ceniza caia sobre la cabeza de un enemigo y quedaba parada ahi, como volando sobre el piso.
 # Los golpes no cambian: se buscan con consultas aparte, no con el choque de los cuerpos.
-func _atravesar_enemigos():
+func _iniciar_atravesar_enemigos():
+	if not is_inside_tree():
+		return
 	for e in get_tree().get_nodes_in_group("enemigos"):
-		if e is PhysicsBody3D and not enemigos_atravesados.has(e):
-			add_collision_exception_with(e)
-			e.add_collision_exception_with(self)
-			enemigos_atravesados[e] = true
-			e.tree_exited.connect(func(): enemigos_atravesados.erase(e))
+		_registrar_enemigo(e)
+	if not get_tree().node_added.is_connected(_al_agregar_nodo):
+		get_tree().node_added.connect(_al_agregar_nodo)
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	for e in get_tree().get_nodes_in_group("enemigos"):
+		_registrar_enemigo(e)
+
+
+func _al_agregar_nodo(n: Node):
+	if n is PhysicsBody3D:
+		_registrar_enemigo.call_deferred(n)
+
+
+func _registrar_enemigo(e: Node):
+	if not is_inside_tree() or not is_instance_valid(e) or not e.is_inside_tree():
+		return
+	if e is PhysicsBody3D and e.is_in_group("enemigos") and not enemigos_atravesados.has(e):
+		add_collision_exception_with(e)
+		e.add_collision_exception_with(self)
+		enemigos_atravesados[e] = true
+		e.tree_exited.connect(func(): enemigos_atravesados.erase(e))
 
 
 # Al borde de un piso la capsula se apoya solo con la curva y Ceniza parecia flotar en el aire.

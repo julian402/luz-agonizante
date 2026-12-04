@@ -80,12 +80,15 @@ func _ready():
 func _physics_process(delta):
 	if muerto:
 		return
-	tiempo += delta
-	reloj = maxf(reloj - delta, 0.0)
-	recarga = maxf(recarga - delta, 0.0)
 	if jugador == null or not is_instance_valid(jugador):
 		velocity = Vector3.ZERO
 		return
+	if estado == Estado.FLOTAR and global_position.distance_squared_to(jugador.global_position) > 784.0:
+		velocity = Vector3.ZERO
+		return
+	tiempo += delta
+	reloj = maxf(reloj - delta, 0.0)
+	recarga = maxf(recarga - delta, 0.0)
 	var nuevo = decidir()
 	if nuevo != estado:
 		cambiar_a(nuevo)
@@ -188,7 +191,7 @@ func _pegar_si_toca():
 		pego = true
 		var salud = jugador.get_node_or_null("Salud")
 		if salud != null:
-			salud.recibir_golpe(danio)
+			salud.recibir_golpe(danio, self)
 
 
 # Se mueve hacia "meta" sin meterse en la luz.

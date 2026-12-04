@@ -99,12 +99,16 @@ func _preparar_modelo():
 
 
 func _physics_process(delta):
-	velocity += get_gravity() * delta
 	if muerto or jugador == null or not is_instance_valid(jugador):
+		velocity += get_gravity() * delta
 		velocity.x = 0.0
 		velocity.z = 0.0
 		move_and_slide()
 		return
+	if estado == Estado.QUIETO and is_on_floor() and global_position.distance_squared_to(jugador.global_position) > 784.0:
+		velocity = Vector3.ZERO
+		return
+	velocity += get_gravity() * delta
 	reloj = maxf(reloj - delta, 0.0)
 	reloj_aturdido = maxf(reloj_aturdido - delta, 0.0)
 

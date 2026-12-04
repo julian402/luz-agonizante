@@ -89,15 +89,20 @@ func _ready():
 
 
 func _physics_process(delta):
-	velocity += get_gravity() * delta
 	if muerto:
+		velocity += get_gravity() * delta
 		velocity.x = 0.0
 		move_and_slide()
 		return
-	if jugador == null:
+	if jugador == null or not is_instance_valid(jugador):
+		velocity += get_gravity() * delta
 		velocity.z = 0.0
 		move_and_slide()
 		return
+	if estado == Estado.QUIETO and is_on_floor() and global_position.distance_squared_to(jugador.global_position) > 784.0:
+		velocity = Vector3.ZERO
+		return
+	velocity += get_gravity() * delta
 	reloj = maxf(reloj - delta, 0.0)
 	var nuevo = decidir()
 	if nuevo != estado:
@@ -166,9 +171,6 @@ func cambiar_a(nuevo):
 	aviso.visible = estado == Estado.AVISO
 	if estado != Estado.AVISO:
 		destello.light_energy = 1.6 if enfurecido else 0.0
-	print(name, " -> ", Estado.keys()[estado], " cuadro ",
-		Engine.get_physics_frames(), " a ",
-		snappedf(distancia(), 0.01), " m")
 	if estado == Estado.AVISO:
 		reloj = tiempo_aviso
 	elif estado == Estado.RECARGA:
@@ -181,7 +183,6 @@ func recibir_golpe(cuanto):
 		return
 	vida -= cuanto
 	Efectos.chispas(get_parent(), global_position + Vector3(0, 1.6, 0), COLOR, 14)
-	print(name, " vida ", vida)
 	mostrar_vida()
 	if es_meta and not enfurecido and vida > 0.0 and vida <= vida_max * 0.5:
 		enfurecido = true
@@ -199,7 +200,6 @@ func recibir_golpe(cuanto):
 		reloj_empujon = tiempo_retroceso
 	if vida <= 0:
 		Efectos.hitstop(get_tree(), 0.12)
-		print(name, " vencido")
 		soltar_orbe()
 		if es_meta:
 			var partida = get_tree().get_first_node_in_group("partida")
@@ -231,11 +231,10 @@ func golpear():
 	var dx = absf(jugador.global_position.x - global_position.x)
 	var dy = absf(jugador.global_position.y - global_position.y)
 	if dx > alcance_golpe or dy > 2.2:
-		print(name, " falla a ", snappedf(distancia(), 0.01), " m")
 		return
 	var salud = jugador.get_node_or_null("Salud")
 	if salud != null:
-		salud.recibir_golpe(danio)
+		salud.recibir_golpe(danio, self)
 
 
 # Se agrega despues (deferred): morir pasa en medio del rayo del Chispazo.

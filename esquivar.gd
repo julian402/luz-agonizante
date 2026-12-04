@@ -11,9 +11,17 @@ enum Estado { LISTA, ACTIVA, RECARGA }
 var estado = Estado.LISTA
 var tiempo = 0.0
 var esquivas_aire = 1
+var salud = null
+
+
+func _ready():
+	if pj != null:
+		salud = pj.get_node_or_null("Salud")
 
 
 func _physics_process(delta):
+	if pj == null or pj.accion == "die" or (salud != null and salud.vida <= 0):
+		return
 	if pj.is_on_floor():
 		esquivas_aire = 1
 	tiempo -= delta
@@ -47,8 +55,6 @@ func empezar():
 	pj.empuje = Vector3(dir_x * (distancia / duracion), 0.0, 0.0)
 	pj.multiplicador = 0.0
 	pj.accion = "crouch"
-	print("empieza: ", tecla)
-	var salud = pj.get_node_or_null("Salud")
 	if salud != null:
 		salud.proteger(duracion)
 	var modelo = pj.get_node_or_null("Modelo")
@@ -62,5 +68,3 @@ func terminar():
 	pj.empuje = Vector3.ZERO
 	pj.multiplicador = 1.0
 	pj.accion = ""
-	print("vulnerable")
-	print("termina: ", tecla)

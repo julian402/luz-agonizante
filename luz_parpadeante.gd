@@ -15,6 +15,8 @@ var acumulado = 0.0
 const INTERVALO_LUZ = 0.05
 var camara: Camera3D = null
 var particulas: Array = []
+var piso_luz: Node3D = null
+var llama_nodo: Node3D = null
 var activa = true
 
 
@@ -24,6 +26,8 @@ func _ready():
 	camara = get_viewport().get_camera_3d()
 	if get_parent() != null:
 		particulas = get_parent().find_children("*", "CPUParticles3D", true, false)
+		piso_luz = get_parent().get_node_or_null("PisoLuz")
+		llama_nodo = llama if llama != null else get_parent().get_node_or_null("Llama")
 
 
 func _process(delta):
@@ -37,12 +41,18 @@ func _process(delta):
 	if not is_instance_valid(camara):
 		camara = get_viewport().get_camera_3d()
 	if is_instance_valid(camara):
-		var en_rango = global_position.distance_to(camara.global_position) <= distancia_activa
+		var en_rango = global_position.distance_squared_to(camara.global_position) <= distancia_activa * distancia_activa
 		if en_rango != activa:
 			activa = en_rango
 			for p in particulas:
 				if is_instance_valid(p):
 					p.emitting = activa
+			if apagar_en <= 0.0:
+				visible = activa
+				if is_instance_valid(piso_luz):
+					piso_luz.visible = activa
+				if is_instance_valid(llama_nodo):
+					llama_nodo.visible = activa
 		if not activa and apagar_en <= 0.0:
 			return
 

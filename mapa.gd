@@ -36,6 +36,8 @@ var etapas = null
 var etapa_vista = -1    # con que etapa se armaron las piezas
 var abierto = false
 var tiempo = 0.0
+var _ultima_pos_mapa = Vector3(INF, INF, INF)
+var _reloj_mini = 0.0
 var fuente: Font = null
 var panel_oro: StyleBoxTexture = null
 var panel_piedra: StyleBoxTexture = null
@@ -127,8 +129,11 @@ func _process(delta):
 	if etapas != null and etapas.actual != etapa_vista:
 		etapa_vista = etapas.actual
 		rehacer = true
-	if jugador != null and is_instance_valid(jugador):
-		var c = celda_de(jugador.global_position)
+	var pos_actual = Vector3.ZERO
+	var tiene_jugador = jugador != null and is_instance_valid(jugador)
+	if tiene_jugador:
+		pos_actual = jugador.global_position
+		var c = celda_de(pos_actual)
 		if not vistas.has(c):
 			for dx in range(-1, 2):
 				for dy in range(-1, 2):
@@ -136,7 +141,13 @@ func _process(delta):
 			rehacer = true
 	if rehacer and not rects.is_empty():
 		rehacer_piezas()
-	lienzo.queue_redraw()
+	var movio = tiene_jugador and pos_actual.distance_squared_to(_ultima_pos_mapa) > 0.0225
+	_reloj_mini += delta
+	if abierto or rehacer or movio or _reloj_mini >= 0.055:
+		_reloj_mini = 0.0
+		if tiene_jugador:
+			_ultima_pos_mapa = pos_actual
+		lienzo.queue_redraw()
 
 
 func alternar():
@@ -153,6 +164,7 @@ func alternar():
 		hud.visible = not abierto
 	if etapas != null:
 		etapas.caja_objetivo.visible = not abierto
+	lienzo.queue_redraw()
 
 
 func celda_de(p):

@@ -7,6 +7,8 @@ extends RefCounted
 # Cuantos hitstop hay andando: el juego vuelve a velocidad normal cuando acaba el ultimo.
 static var congelados = 0
 static var blanco = null
+static var _malla_anillo: TorusMesh = null
+static var _malla_chispa: QuadMesh = null
 
 
 # Numero que sube 1 m en 0.6 s y desaparece.
@@ -79,13 +81,15 @@ static func chispas(padre, pos, color, cantidad = 12):
 	p.scale_amount_min = 0.05
 	p.scale_amount_max = 0.1
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var m = StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	m.albedo_color = color
-	var q = QuadMesh.new()
-	q.material = m
-	p.mesh = q
+	if _malla_chispa == null:
+		var m = StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		m.vertex_color_use_as_albedo = true
+		_malla_chispa = QuadMesh.new()
+		_malla_chispa.material = m
+	p.color = color
+	p.mesh = _malla_chispa
 	padre.add_child(p)
 	p.global_position = pos
 	p.emitting = true
@@ -117,17 +121,18 @@ static func muerte(modelo, color):
 
 # Anillo plano en el piso que crece y se borra (aterrizajes, picadas, golpes fuertes).
 static func anillo(padre, pos, color, radio = 1.5):
-	var malla = TorusMesh.new()
-	malla.inner_radius = 0.85
-	malla.outer_radius = 1.0
-	malla.rings = 24
-	malla.ring_segments = 6
+	if _malla_anillo == null:
+		_malla_anillo = TorusMesh.new()
+		_malla_anillo.inner_radius = 0.85
+		_malla_anillo.outer_radius = 1.0
+		_malla_anillo.rings = 24
+		_malla_anillo.ring_segments = 6
 	var m = StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.albedo_color = color
 	var a = MeshInstance3D.new()
-	a.mesh = malla
+	a.mesh = _malla_anillo
 	a.material_override = m
 	a.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	padre.add_child(a)

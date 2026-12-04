@@ -64,15 +64,20 @@ func _ready():
 
 
 func _physics_process(delta):
-	velocity += get_gravity() * delta
 	if muerto:
+		velocity += get_gravity() * delta
 		velocity.x = 0.0
 		move_and_slide()
 		return
-	if jugador == null:
+	if jugador == null or not is_instance_valid(jugador):
+		velocity += get_gravity() * delta
 		velocity.z = 0.0
 		move_and_slide()
 		return
+	if estado == Estado.QUIETO and is_on_floor() and global_position.distance_squared_to(jugador.global_position) > 784.0:
+		velocity = Vector3.ZERO
+		return
+	velocity += get_gravity() * delta
 	reloj = maxf(reloj - delta, 0.0)
 	reloj_aturdido = maxf(reloj_aturdido - delta, 0.0)
 
@@ -131,9 +136,6 @@ func decidir():
 func cambiar_a(nuevo):
 	estado = nuevo
 	aviso.visible = estado == Estado.AVISO
-	print(name, " -> ", Estado.keys()[estado], " cuadro ",
-		Engine.get_physics_frames(), " a ",
-		snappedf(distancia(), 0.01), " m")
 	if estado == Estado.AVISO:
 		reloj = tiempo_aviso
 		var dx = jugador.global_position.x - global_position.x
@@ -158,9 +160,7 @@ func recibir_golpe(cuanto):
 		reloj_empujon = 0.15
 	if estado != Estado.GOLPE:
 		reloj_aturdido = 0.12
-	print(name, " vida ", vida)
 	if vida <= 0:
-		print(name, " vencido")
 		Efectos.hitstop(get_tree(), 0.12)
 		soltar_orbe()
 		morir()
@@ -197,11 +197,10 @@ func golpear():
 	var dx = absf(jugador.global_position.x - global_position.x)
 	var dy = absf(jugador.global_position.y - global_position.y)
 	if dx > alcance_golpe or dy > 1.6:
-		print(name, " falla a ", snappedf(distancia(), 0.01), " m")
 		return
 	var salud = jugador.get_node_or_null("Salud")
 	if salud != null:
-		salud.recibir_golpe(danio)
+		salud.recibir_golpe(danio, self)
 
 
 func patrullar():

@@ -51,7 +51,7 @@ func _al_tocar(cuerpo):
 	var salud = cuerpo.get_node_or_null("Salud")
 	if salud != null:
 		# Si Ceniza esquiva, es_invulnerable() la protege sola dentro de recibir_golpe.
-		salud.recibir_golpe(danio)
+		salud.recibir_golpe(danio, self)
 		romper()
 		return
 	# Cualquier otro cuerpo (paredes, pisos) la rompe.

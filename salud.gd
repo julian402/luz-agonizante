@@ -4,7 +4,7 @@ extends Node
 signal cambio(vida)
 signal sin_vida
 # Solo los golpes de enemigos, no la oscuridad: el HUD y Ceniza reaccionan distinto.
-signal golpeado(danio)
+signal golpeado(danio, fuente)
 
 @export var vida = 3.0
 @export var invulnerable = 1.0
@@ -44,12 +44,12 @@ func _physics_process(delta):
 		bajar(oscuridad * delta)
 
 
-func recibir_golpe(danio):
+func recibir_golpe(danio, fuente = null):
 	if reloj > 0.001 or vida <= 0:
 		return
 	reloj = invulnerable
 	bajar(danio)
-	golpeado.emit(danio)
+	golpeado.emit(danio, fuente)
 
 
 # La usa la esquiva: mientras dure, los golpes no entran.

@@ -16,12 +16,18 @@ func _ready():
 
 # Flota arriba y abajo, y se atrae suavemente cuando Ceniza pasa cerca.
 func _process(delta):
-	tiempo += delta
-	malla.position.y = 0.15 * sin(tiempo * 3.0)
 	if is_instance_valid(jugador):
 		var objetivo = jugador.global_position + Vector3(0, 0.9, 0)
-		if global_position.distance_to(objetivo) <= rango_iman:
+		var dist_sq = global_position.distance_squared_to(objetivo)
+		if dist_sq > 900.0:
+			return
+		tiempo += delta
+		malla.position.y = 0.15 * sin(tiempo * 3.0)
+		if dist_sq <= rango_iman * rango_iman:
 			global_position = global_position.move_toward(objetivo, rapidez_iman * delta)
+	else:
+		tiempo += delta
+		malla.position.y = 0.15 * sin(tiempo * 3.0)
 
 
 func _entra(cuerpo):
@@ -31,5 +37,4 @@ func _entra(cuerpo):
 	salud.curar(valor)
 	Efectos.anillo(get_parent(), cuerpo.global_position, Color("#F2C14E"), 1.6)
 	Efectos.numero(get_parent(), global_position + Vector3(0, 0.6, 0), "+" + str(valor), Color("#6BE36B"))
-	print("orbe +", valor, " cuadro ", Engine.get_physics_frames())
 	queue_free()

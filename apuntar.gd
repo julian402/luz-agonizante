@@ -24,9 +24,12 @@ var reloj_combo = 0.0
 var combo = 0   # golpes seguidos; vuelve a 0 al expirar la ventana de combo
 var bola_golpe = SphereShape3D.new()
 var consulta_golpe = PhysicsShapeQueryParameters3D.new()
+var salud = null
 
 
 func _ready():
+	if pj != null:
+		salud = pj.get_node_or_null("Salud")
 	bola_golpe.radius = radio_golpe
 	consulta_golpe.shape = bola_golpe
 	consulta_golpe.exclude = [pj.get_rid()]
@@ -35,6 +38,8 @@ func _ready():
 
 
 func _physics_process(delta):
+	if pj == null or pj.accion == "die" or (salud != null and salud.vida <= 0):
+		return
 	espera -= delta
 	reloj_combo = maxf(reloj_combo - delta, 0.0)
 	if reloj_combo <= 0.0:
@@ -76,22 +81,16 @@ func golpe_cercano(este_danio):
 		if poder != null and c.is_in_group("enemigos"):
 			poder.sumar(poder.por_golpe)
 		mostrar_chispa(c.global_position + Vector3(0, 1, 0) - adelante * 0.3, 0.3)
-		print("le dio a ", c.name, " a ", snappedf(pj.global_position.distance_to(c.global_position), 0.01), " m")
 		c.recibir_golpe(este_danio)
-	if golpeados.is_empty():
-		print("no le dio a nada")
 
 
 # Desde la cámara o el mouse se sigue usando el rayo del Taller 8.
 func golpe_rayo(este_danio):
 	var golpe = lanzar_rayo()
 	if golpe.is_empty():
-		print("no le dio a nada en ", alcance, " m")
 		mostrar_chispa(hasta, 0.12)
 		return
 	mostrar_chispa(golpe.position, 0.3)
-	var d = snappedf(origen.distance_to(golpe.position), 0.01)
-	print("le dio a ", golpe.collider.name, " a ", d, " m")
 	if golpe.collider.has_method("recibir_golpe"):
 		golpe.collider.recibir_golpe(este_danio)
 

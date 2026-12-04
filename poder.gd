@@ -16,9 +16,12 @@ const DORADO = Color("#F2C14E")
 var energia = 0.0
 var forma = SphereShape3D.new()
 var consulta = PhysicsShapeQueryParameters3D.new()
+var salud = null
 
 
 func _ready():
+	if pj != null:
+		salud = pj.get_node_or_null("Salud")
 	forma.radius = radio
 	consulta.shape = forma
 	consulta.collide_with_areas = true
@@ -37,6 +40,8 @@ func listo():
 
 
 func _physics_process(_delta):
+	if pj == null or pj.accion == "die" or (salud != null and salud.vida <= 0):
+		return
 	if Input.is_action_just_pressed(tecla) and listo():
 		estallar()
 
@@ -44,7 +49,6 @@ func _physics_process(_delta):
 func estallar():
 	energia = 0.0
 	var centro = pj.global_position + Vector3(0, 0.9, 0)
-	var salud = pj.get_node_or_null("Salud")
 	if salud != null:
 		salud.proteger(proteccion)
 	if pj.accion == "":
