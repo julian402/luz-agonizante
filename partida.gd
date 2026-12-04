@@ -61,6 +61,8 @@ func terminar(nuevo, motivo):
 	print("fin: ", Estado.keys()[estado], " cuadro ",
 		Engine.get_physics_frames(), " (", motivo, ")")
 	get_tree().paused = true
+	Sonido.reproducir_musica("", 0.6)
+	Sonido.tocar("victoria" if estado == Estado.GANO else "derrota", 0.0, 0.0)
 	reloj = espera_reinicio
 	var usado = tiempo_limite - tiempo
 	if estado == Estado.GANO and (mejor == 0.0 or usado < mejor):
@@ -83,11 +85,13 @@ func avisar_hud(motivo, usado):
 func reiniciar():
 	Engine.time_scale = 1.0
 	intentos += 1
+	Sonido.atenuar_musica(false)
 	# Primero quitar la pausa: si no, la escena nueva nace congelada.
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 
 func ir_al_menu():
 	Engine.time_scale = 1.0
+	Sonido.atenuar_musica(false)
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://menu_principal.tscn")

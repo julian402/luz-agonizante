@@ -303,6 +303,7 @@ func _al_tocar_boveda(cuerpo: Node) -> void:
 	if _boveda_abierta or not cuerpo.is_in_group("jugador"):
 		return
 	_boveda_abierta = true
+	Sonido.tocar("cofre", 1.0, 0.02)
 	if _cofre_area != null:
 		_cofre_area.set_deferred("monitoring", false)
 	if _cofre_particulas != null:

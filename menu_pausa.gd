@@ -14,6 +14,7 @@ const LLAMA_ORO := Color("#F2C14E")
 const LLAMA_CENTRO := Color("#FFE394")
 
 var abierto = false
+var _foco_silencioso = false
 var tiempo = 0.0
 var raiz = Control.new()
 var fondo = ColorRect.new()
@@ -21,6 +22,7 @@ var vineta = Control.new()
 var caja = PanelContainer.new()
 var info = Label.new()
 var botones = []
+var btn_sonido: Button = null
 var llama = Control.new()
 
 
@@ -54,24 +56,35 @@ func abrir():
 	abierto = true
 	get_tree().paused = true
 	_actualizar_info()
+	_actualizar_sonido_btn()
+	Sonido.atenuar_musica(true)
+	Sonido.tocar("ui_confirmar", -2.0, 0.03)
 	raiz.visible = true
 	raiz.modulate.a = 0.0
 	caja.scale = Vector2(0.92, 0.92)
 	var t = create_tween().set_parallel()
 	t.tween_property(raiz, "modulate:a", 1.0, 0.18)
 	t.tween_property(caja, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_foco_silencioso = true
 	botones[0].grab_focus()
+	_foco_silencioso = false
 
 
 func cerrar():
+	if not abierto:
+		return
 	abierto = false
 	raiz.visible = false
 	get_tree().paused = false
+	Sonido.atenuar_musica(false)
+	Sonido.tocar("ui_cancelar", -2.0, 0.03)
 
 
 func _reiniciar():
 	abierto = false
 	raiz.visible = false
+	Sonido.atenuar_musica(false)
+	Sonido.tocar("ui_confirmar", -1.0, 0.03)
 	var partida = get_tree().get_first_node_in_group("partida")
 	if partida != null:
 		partida.reiniciar()
@@ -84,6 +97,8 @@ func _reiniciar():
 func _ir_al_menu():
 	abierto = false
 	raiz.visible = false
+	Sonido.atenuar_musica(false)
+	Sonido.tocar("ui_confirmar", -1.0, 0.03)
 	var partida = get_tree().get_first_node_in_group("partida")
 	if partida != null and partida.has_method("ir_al_menu"):
 		partida.ir_al_menu()
@@ -91,6 +106,23 @@ func _ir_al_menu():
 		Engine.time_scale = 1.0
 		get_tree().paused = false
 		get_tree().change_scene_to_file("res://menu_principal.tscn")
+
+
+func _alternar_sonido():
+	var silenciado = Sonido.alternar_silencio()
+	_actualizar_sonido_btn()
+	if not silenciado:
+		Sonido.tocar("ui_confirmar", -2.0, 0.03)
+
+
+func _actualizar_sonido_btn():
+	if btn_sonido != null:
+		btn_sonido.text = "SONIDO: OFF" if Sonido.esta_silenciado() else "SONIDO: ON"
+
+
+func _al_foco_boton():
+	if abierto and not _foco_silencioso:
+		Sonido.tocar("ui_mover", -4.0, 0.03)
 
 
 func _salir():
@@ -167,6 +199,7 @@ func _armar():
 		["REANUDAR", cerrar],
 		["REINICIAR", _reiniciar],
 		["MENÚ PRINCIPAL", _ir_al_menu],
+		["SONIDO: ON", _alternar_sonido],
 	]
 	if not OS.has_feature("web"):   # en el navegador no se puede cerrar la pestaña desde el juego
 		lista.append(["SALIR", _salir])
@@ -175,9 +208,15 @@ func _armar():
 		var b = UiPixel.crear_boton(par[0], 20)
 		b.custom_minimum_size = Vector2(0, 46)
 		b.pressed.connect(par[1])
-		b.mouse_entered.connect(b.grab_focus)
+		b.focus_entered.connect(_al_foco_boton)
+		b.mouse_entered.connect(func():
+			if abierto:
+				b.grab_focus())
 		col.add_child(b)
 		botones.append(b)
+		if par[1] == _alternar_sonido:
+			btn_sonido = b
+			_actualizar_sonido_btn()
 
 	var ayuda = _texto("ESC: reanudar  ·  FLECHAS: elegir  ·  ENTER: aceptar", 12, SUBTEXTO)
 	col.add_child(ayuda)

@@ -39,6 +39,7 @@ var fin_detalle: Label = null
 var fin_mejor: Label = null
 var btn_reintentar: Button = null
 var btn_menu: Button = null
+var _fin_foco_silencioso := false
 
 
 func _ready():
@@ -202,6 +203,12 @@ func _armar_fin():
 	btn_menu.pressed.connect(_ir_al_menu)
 	botones.add_child(btn_menu)
 
+	for b in [btn_reintentar, btn_menu]:
+		b.focus_entered.connect(_al_foco_fin)
+		b.mouse_entered.connect(func():
+			if fin_overlay != null and fin_overlay.visible:
+				b.grab_focus())
+
 
 func mostrar(vida):
 	barra.value = vida
@@ -292,7 +299,14 @@ func mostrar_fin(titulo, detalle, color, gano = null):
 		etapas.caja_objetivo.visible = false
 		etapas.aviso_caja.visible = false
 	fin_overlay.visible = true
+	_fin_foco_silencioso = true
 	btn_reintentar.grab_focus()
+	_fin_foco_silencioso = false
+
+
+func _al_foco_fin():
+	if fin_overlay != null and fin_overlay.visible and not _fin_foco_silencioso:
+		Sonido.tocar("ui_mover", -4.0, 0.03)
 
 
 func _unhandled_input(event):
@@ -308,6 +322,7 @@ func _unhandled_input(event):
 
 
 func _reintentar():
+	Sonido.tocar("ui_confirmar", -1.0, 0.03)
 	var partida = get_tree().get_first_node_in_group("partida")
 	if partida != null and partida.has_method("reiniciar"):
 		partida.reiniciar()
@@ -318,6 +333,7 @@ func _reintentar():
 
 
 func _ir_al_menu():
+	Sonido.tocar("ui_confirmar", -1.0, 0.03)
 	var partida = get_tree().get_first_node_in_group("partida")
 	if partida != null and partida.has_method("ir_al_menu"):
 		partida.ir_al_menu()

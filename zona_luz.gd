@@ -25,6 +25,7 @@ func contar(cuerpo, cuanto):
 	if tipo == 0:
 		if cuanto > 0 and salud.en_luz == 0 and cuerpo.is_inside_tree():
 			Efectos.anillo(cuerpo.get_parent(), cuerpo.global_position, Color(1, 0.82, 0.4, 0.8), 1.0)
+			Sonido.tocar("luz_entrar", -5.5, 0.04, 0.4)
 		salud.en_luz += cuanto
 	else:
 		salud.en_penumbra += cuanto

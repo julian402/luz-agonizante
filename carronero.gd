@@ -138,6 +138,8 @@ func cambiar_a(nuevo):
 	aviso.visible = estado == Estado.AVISO
 	if estado == Estado.AVISO:
 		reloj = tiempo_aviso
+		if is_instance_valid(jugador):
+			Sonido.tocar_3d("enemigo_aviso", global_position, jugador.global_position, 16.0, -2.0, 0.08)
 		var dx = jugador.global_position.x - global_position.x
 		if absf(dx) > 0.05:
 			dir_ataque = signf(dx)
@@ -173,6 +175,8 @@ func recibir_golpe(cuanto):
 # Animacion Death, se encoge con chispas y se borra.
 func morir():
 	muerto = true
+	if is_instance_valid(jugador):
+		Sonido.tocar_3d("enemigo_muerte", global_position, jugador.global_position, 20.0, -1.0, 0.08)
 	aviso.visible = false
 	barra.visible = false
 	collision_layer = 0

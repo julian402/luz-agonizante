@@ -42,6 +42,7 @@ func puede():
 
 
 func empezar():
+	Sonido.tocar("esquiva", -2.0, 0.06)
 	if not pj.is_on_floor():
 		esquivas_aire = max(esquivas_aire - 1, 0)
 	estado = Estado.ACTIVA

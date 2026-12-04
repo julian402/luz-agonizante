@@ -38,6 +38,7 @@ var particulas = null
 var columna = null
 var mat_columna = null
 var jugador = null
+var _ultimo_estado_ciclo: int = -1
 
 
 func _ready():
@@ -252,6 +253,7 @@ func _physics_process(delta):
 		var en_rango = global_position.distance_squared_to(jugador.global_position) <= 900.0
 		luz.visible = en_rango
 		if not en_rango:
+			_ultimo_estado_ciclo = -1
 			if particulas != null:
 				particulas.emitting = false
 			return
@@ -281,6 +283,9 @@ func _pinchos():
 		brillo.emission_energy_multiplier = 0.4 + 0.2 * sin(t * 3.0)
 		return
 	var m = _momento()
+	if m[0] == 2 and _ultimo_estado_ciclo != 2 and is_instance_valid(jugador):
+		Sonido.tocar_3d("trampa_pinchos", global_position, jugador.global_position, 15.0, -3.0, 0.08)
+	_ultimo_estado_ciclo = m[0]
 	activo = m[0] == 2
 	match m[0]:
 		0:
@@ -305,6 +310,9 @@ func _hacha():
 
 func _chorro():
 	var m = _momento()
+	if m[0] == 2 and _ultimo_estado_ciclo != 2 and is_instance_valid(jugador):
+		Sonido.tocar_3d("trampa_chorro", global_position, jugador.global_position, 16.0, -2.0, 0.06)
+	_ultimo_estado_ciclo = m[0]
 	activo = m[0] == 2
 	match m[0]:
 		0:

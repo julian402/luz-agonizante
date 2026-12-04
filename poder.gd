@@ -29,10 +29,11 @@ func _ready():
 
 
 func sumar(cuanto):
-	var antes = energia
+	var estaba_listo: bool = listo()
 	energia = minf(energia + cuanto, maximo)
-	if antes < maximo and energia >= maximo:
+	if not estaba_listo and listo():
 		Efectos.numero(pj.get_parent(), pj.global_position + Vector3(0, 2.2, 0), "¡ESTALLIDO LISTO!  [K]", DORADO)
+		Sonido.tocar("poder_listo", -1.5, 0.02)
 
 
 func listo():
@@ -48,6 +49,7 @@ func _physics_process(_delta):
 
 func estallar():
 	energia = 0.0
+	Sonido.tocar("estallido", 1.0, 0.03)
 	var centro = pj.global_position + Vector3(0, 0.9, 0)
 	if salud != null:
 		salud.proteger(proteccion)

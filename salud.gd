@@ -49,6 +49,7 @@ func recibir_golpe(danio, fuente = null):
 		return
 	reloj = invulnerable
 	bajar(danio)
+	Sonido.tocar("dano_ceniza", -1.0, 0.06)
 	golpeado.emit(danio, fuente)
 
 
@@ -96,6 +97,7 @@ func _al_quedar_sin_vida():
 		print("reaparece cuadro ", Engine.get_physics_frames())
 		return
 	# Muere: animacion Death_A, queda quieta y 1 s despues sale la derrota.
+	Sonido.tocar("muerte_ceniza", 0.0, 0.0)
 	pj.accion = "die"
 	pj.multiplicador = 0.0
 	pj.empuje = Vector3.ZERO

@@ -29,6 +29,7 @@ func _entra(cuerpo):
 	if tomada or cuerpo.get_node_or_null("Salud") == null:
 		return
 	tomada = true
+	Sonido.tocar("llave", 0.5, 0.02)
 	Efectos.chispas(get_parent(), global_position, Color("#F2C14E"), 30)
 	Efectos.anillo(get_parent(), cuerpo.global_position, Color("#F2C14E"), 2.5)
 	Efectos.numero(get_parent(), global_position + Vector3(0, 0.8, 0), nombre.to_upper() + "!", Color("#F2C14E"))

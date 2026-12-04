@@ -195,6 +195,8 @@ func cambiar_a(nuevo):
 			apuntado = jugador.global_position + Vector3(0, 0.9, 0)
 			# Levanta el brazo todo el aviso: la bola sale cuando el brazo baja.
 			tocar("Attack", Esqueleto.rapidez_aviso(tiempo_aviso))
+			if is_instance_valid(jugador):
+				Sonido.tocar_3d("enemigo_aviso", global_position, jugador.global_position, 18.0, -2.5, 0.08)
 		Estado.DISPARAR:
 			reloj = tiempo_disparo
 			disparar()
@@ -206,6 +208,8 @@ func cambiar_a(nuevo):
 
 
 func disparar():
+	if is_instance_valid(jugador):
+		Sonido.tocar_3d("escupir", global_position, jugador.global_position, 18.0, -1.0, 0.07)
 	# Apunta a donde estaba Ceniza al terminar el grito (se puede esquivar).
 	apuntado = jugador.global_position + Vector3(0, 0.9, 0)
 	var lado = signf(apuntado.x - global_position.x)
@@ -250,6 +254,8 @@ func recibir_golpe(cuanto):
 
 func morir():
 	muerto = true
+	if is_instance_valid(jugador):
+		Sonido.tocar_3d("enemigo_muerte", global_position, jugador.global_position, 20.0, -1.0, 0.08)
 	aviso.visible = false
 	barra.visible = false
 	luz_mano.light_energy = 0.0

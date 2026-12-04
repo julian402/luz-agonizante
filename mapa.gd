@@ -158,6 +158,8 @@ func alternar():
 		return
 	abierto = not abierto
 	get_tree().paused = abierto
+	Sonido.atenuar_musica(abierto)
+	Sonido.tocar("ui_confirmar" if abierto else "ui_cancelar", -4.0, 0.03)
 	# El HUD y el panel de la etapa se esconden mientras se mira el mapa.
 	var hud = get_tree().get_first_node_in_group("hud")
 	if hud != null:

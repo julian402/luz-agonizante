@@ -35,6 +35,7 @@ func _entra(cuerpo):
 	if salud == null:
 		return
 	salud.curar(valor)
+	Sonido.tocar("orbe", -1.5, 0.06)
 	Efectos.anillo(get_parent(), cuerpo.global_position, Color("#F2C14E"), 1.6)
 	Efectos.numero(get_parent(), global_position + Vector3(0, 0.6, 0), "+" + str(valor), Color("#6BE36B"))
 	queue_free()

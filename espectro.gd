@@ -170,9 +170,13 @@ func cambiar_a(nuevo):
 	match estado:
 		Estado.AVISO:
 			reloj = tiempo_aviso
+			if is_instance_valid(jugador):
+				Sonido.tocar_3d("enemigo_aviso", global_position, jugador.global_position, 16.0, -3.0, 0.1)
 		Estado.PICADA:
 			reloj = tiempo_picada
 			pego = false
+			if is_instance_valid(jugador):
+				Sonido.tocar_3d("espectro_picada", global_position, jugador.global_position, 18.0, -1.5, 0.07)
 			# Va a donde estaba Ceniza al terminar el aviso (se puede esquivar).
 			objetivo = jugador.global_position + Vector3(0, 0.9, 0)
 			dir_picada = (objetivo - global_position)
@@ -244,6 +248,8 @@ func recibir_golpe(cuanto):
 
 func morir():
 	muerto = true
+	if is_instance_valid(jugador):
+		Sonido.tocar_3d("enemigo_muerte", global_position, jugador.global_position, 20.0, -1.0, 0.08)
 	aviso.visible = false
 	barra.visible = false
 	collision_layer = 0

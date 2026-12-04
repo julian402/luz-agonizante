@@ -67,5 +67,8 @@ func romper():
 	if rota:
 		return
 	rota = true
+	var j = get_tree().get_first_node_in_group("jugador") if is_inside_tree() else null
+	if j != null and is_instance_valid(j):
+		Sonido.tocar_3d("proyectil_romper", global_position, j.global_position, 18.0, -2.5, 0.1)
 	Efectos.chispas(get_parent(), global_position, color, 10)
 	queue_free()

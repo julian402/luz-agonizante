@@ -173,6 +173,8 @@ func cambiar_a(nuevo):
 		destello.light_energy = 1.6 if enfurecido else 0.0
 	if estado == Estado.AVISO:
 		reloj = tiempo_aviso
+		if is_instance_valid(jugador):
+			Sonido.tocar_3d("enemigo_aviso", global_position, jugador.global_position, 18.0, -1.0, 0.06)
 	elif estado == Estado.RECARGA:
 		reloj = tiempo_recarga
 
@@ -215,6 +217,8 @@ func recibir_golpe(cuanto):
 # Animacion Death, se encoge con chispas y se borra.
 func morir():
 	muerto = true
+	if is_instance_valid(jugador):
+		Sonido.tocar_3d("enemigo_muerte", global_position, jugador.global_position, 22.0, 0.5, 0.06)
 	aviso.visible = false
 	barra.visible = false
 	destello.light_energy = 0.0
@@ -228,6 +232,8 @@ func morir():
 # El aviso le da tiempo al jugador: el golpe mira DÓNDE ESTÁ AHORA.
 func golpear():
 	Efectos.temblar(self, 0.18, 0.22)
+	if is_instance_valid(jugador):
+		Sonido.tocar_3d("coloso_golpe", global_position, jugador.global_position, 20.0, 0.5, 0.05)
 	var dx = absf(jugador.global_position.x - global_position.x)
 	var dy = absf(jugador.global_position.y - global_position.y)
 	if dx > alcance_golpe or dy > 2.2:

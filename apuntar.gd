@@ -55,6 +55,7 @@ func _physics_process(delta):
 			combo = 0
 		animar_ataque(remate, combo)
 		mostrar_arco(remate)
+		Sonido.tocar("ataque_remate" if remate else "ataque1", -1.5, 0.07)
 		if remate:
 			Efectos.temblar(pj, 0.08, 0.15)
 		if desde == 0:
@@ -71,6 +72,7 @@ func golpe_cercano(este_danio):
 	consulta_golpe.transform = Transform3D(Basis.IDENTITY, centro)
 	var tocados = pj.get_world_3d().direct_space_state.intersect_shape(consulta_golpe, 16)
 	var golpeados = []
+	var golpeo_enemigo := false
 	for t in tocados:
 		var c = t.collider
 		if c in golpeados or not c.has_method("recibir_golpe"):
@@ -78,10 +80,14 @@ func golpe_cercano(este_danio):
 		golpeados.append(c)
 		# Cada golpe a un enemigo carga el Estallido de luz.
 		var poder = pj.get_node_or_null("Poder")
-		if poder != null and c.is_in_group("enemigos"):
-			poder.sumar(poder.por_golpe)
+		if c.is_in_group("enemigos"):
+			golpeo_enemigo = true
+			if poder != null:
+				poder.sumar(poder.por_golpe)
 		mostrar_chispa(c.global_position + Vector3(0, 1, 0) - adelante * 0.3, 0.3)
 		c.recibir_golpe(este_danio)
+	if golpeo_enemigo:
+		Sonido.tocar("golpe_enemigo", -1.0, 0.08)
 
 
 # Desde la cámara o el mouse se sigue usando el rayo del Taller 8.

@@ -54,6 +54,7 @@ var guardian = null
 var pos_guardian = Vector3.ZERO
 var jefe = null
 var hecho = false
+var _musica_jefe_puesta = false
 var jugador = null
 var camara = null
 var entorno = null
@@ -116,6 +117,8 @@ func _ready():
 	empezar_etapa(0)
 	if intro:
 		mostrar_cinematica(actual, null)
+	Sonido.atenuar_musica(false)
+	Sonido.reproducir_musica("ruinas", 0.8)
 
 
 # En que etapa queda un punto del mapa.
@@ -401,6 +404,9 @@ func _actualizar_jefe():
 	cabecera_jefe.visible = ver
 	nombre_jefe.visible = ver
 	if ver:
+		if not _musica_jefe_puesta:
+			_musica_jefe_puesta = true
+			Sonido.reproducir_musica("jefe", 1.2)
 		barra_jefe.max_value = jefe.vida_max
 		barra_jefe.value = maxf(jefe.vida, 0.0)
 

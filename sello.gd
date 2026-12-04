@@ -95,6 +95,7 @@ func abrir(de_golpe = false, padre_fx = null):
 	if de_golpe:
 		queue_free()
 		return
+	Sonido.tocar("sello_romper", 0.0, 0.04)
 	var centro = global_position
 	if padre_fx == null:
 		padre_fx = get_parent()

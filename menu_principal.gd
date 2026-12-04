@@ -24,6 +24,7 @@ var btn_jugar: Button = null
 var btn_controles: Button = null
 var btn_salir: Button = null
 var btn_volver: Button = null
+var btn_sonido: Button = null
 var fade: ColorRect = null
 
 var botones_menu: Array[Button] = []
@@ -31,6 +32,7 @@ var brasas: Array[Dictionary] = []
 var motas_moradas: Array[Dictionary] = []
 var tiempo := 0.0
 var iniciando := false
+var _foco_listo := false
 var parallax_actual := Vector2.ZERO
 
 
@@ -46,13 +48,17 @@ func _ready() -> void:
 	_construir_ambiente()
 	_construir_columna_izquierda()
 	_construir_footer()
+	_construir_boton_sonido()
 	_construir_modal_controles()
 	_construir_fade()
 	UiPixel.aplicar_pixel(self)
 
 	_inicializar_particulas()
+	Sonido.atenuar_musica(false)
+	Sonido.reproducir_musica("menu", 0.8)
 	if btn_jugar != null:
 		btn_jugar.call_deferred("grab_focus")
+	call_deferred("_activar_sonido_foco")
 
 
 func _process(delta: float) -> void:
@@ -242,9 +248,47 @@ func _construir_columna_izquierda() -> void:
 
 
 func _registrar_boton_menu(contenedor: VBoxContainer, boton: Button) -> void:
+	boton.focus_entered.connect(_tocar_mover)
 	boton.mouse_entered.connect(boton.grab_focus)
 	contenedor.add_child(boton)
 	botones_menu.append(boton)
+
+
+func _activar_sonido_foco() -> void:
+	_foco_listo = true
+
+
+func _tocar_mover() -> void:
+	if _foco_listo and not iniciando:
+		Sonido.tocar("ui_mover", -4.0, 0.03)
+
+
+func _construir_boton_sonido() -> void:
+	btn_sonido = UiPixel.crear_boton("", 16)
+	btn_sonido.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	btn_sonido.offset_left = -210.0
+	btn_sonido.offset_top = -62.0
+	btn_sonido.offset_right = -24.0
+	btn_sonido.offset_bottom = -20.0
+	btn_sonido.pressed.connect(_alternar_sonido)
+	btn_sonido.focus_entered.connect(_tocar_mover)
+	btn_sonido.mouse_entered.connect(btn_sonido.grab_focus)
+	_actualizar_sonido_btn()
+	add_child(btn_sonido)
+
+
+func _actualizar_sonido_btn() -> void:
+	if btn_sonido != null:
+		btn_sonido.text = "SONIDO: OFF" if Sonido.esta_silenciado() else "SONIDO: ON"
+
+
+func _alternar_sonido() -> void:
+	if iniciando:
+		return
+	var silenciado := Sonido.alternar_silencio()
+	_actualizar_sonido_btn()
+	if not silenciado:
+		Sonido.tocar("ui_confirmar", -2.0, 0.03)
 
 
 func _construir_footer() -> void:
@@ -334,6 +378,7 @@ func _construir_modal_controles() -> void:
 	btn_volver.custom_minimum_size = Vector2(200, 44)
 	btn_volver.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	btn_volver.pressed.connect(_cerrar_controles)
+	btn_volver.focus_entered.connect(_tocar_mover)
 	btn_volver.mouse_entered.connect(btn_volver.grab_focus)
 	col.add_child(btn_volver)
 
@@ -490,6 +535,7 @@ func _jugar() -> void:
 	if iniciando:
 		return
 	iniciando = true
+	Sonido.tocar("ui_confirmar", -1.0, 0.03)
 	fade.mouse_filter = Control.MOUSE_FILTER_STOP
 	var tw := create_tween()
 	tw.tween_property(fade, "color:a", 1.0, 0.25)
@@ -499,6 +545,7 @@ func _jugar() -> void:
 func _abrir_controles() -> void:
 	if iniciando:
 		return
+	Sonido.tocar("ui_confirmar", -1.0, 0.03)
 	modal_controles.visible = true
 	modal_controles.modulate.a = 0.0
 	panel_controles.scale = Vector2(0.94, 0.94)
@@ -506,14 +553,22 @@ func _abrir_controles() -> void:
 	tw.tween_property(modal_controles, "modulate:a", 1.0, 0.14)
 	tw.tween_property(panel_controles, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if btn_volver != null:
+		_foco_listo = false
 		btn_volver.call_deferred("grab_focus")
+		call_deferred("_activar_sonido_foco")
 
 
 func _cerrar_controles() -> void:
+	if not modal_controles.visible:
+		return
+	Sonido.tocar("ui_cancelar", -1.0, 0.03)
 	modal_controles.visible = false
 	if btn_controles != null:
+		_foco_listo = false
 		btn_controles.call_deferred("grab_focus")
+		call_deferred("_activar_sonido_foco")
 
 
 func _salir() -> void:
+	Sonido.tocar("ui_cancelar", -1.0, 0.03)
 	get_tree().quit()

@@ -60,6 +60,9 @@ var brillo = 0.0
 var llama: CPUParticles3D
 var luz_llama: OmniLight3D
 @onready var salud = get_node_or_null("Salud")
+var _en_suelo_antes := true
+var _reloj_paso := 0.0
+var _vel_y_antes := 0.0
 
 
 func _ready():
@@ -212,10 +215,12 @@ func _physics_process(delta):
 				saltos = 1
 				reloj_coyote = 0.0
 				reloj_buffer_salto = 0.0
+				Sonido.tocar("salto", -3.0, 0.06)
 			elif saltos < 2:
 				velocity.y = sqrt(2 * gravedad * ALTURA[Estado.AIRE])
 				saltos = 2
 				reloj_buffer_salto = 0.0
+				Sonido.tocar("doble_salto", -2.0, 0.05)
 
 		if Input.is_action_just_released("saltar") and velocity.y > 0.0:
 			velocity.y *= 0.58
@@ -254,7 +259,19 @@ func _physics_process(delta):
 		if direction.length() > 0:
 			basis = Basis.looking_at(direction)
 
+	_en_suelo_antes = is_on_floor()
+	_vel_y_antes = velocity.y
 	move_and_slide()
+	if not _en_suelo_antes and is_on_floor() and _vel_y_antes < -3.5:
+		Sonido.tocar("aterrizar", -4.0, 0.08)
+		_reloj_paso = 0.16
+	if is_on_floor() and accion == "" and absf(velocity.x) > 1.8 and not muerta:
+		_reloj_paso -= delta
+		if _reloj_paso <= 0.0:
+			Sonido.tocar("paso", -9.0, 0.10, 0.18)
+			_reloj_paso = 0.28
+	else:
+		_reloj_paso = minf(_reloj_paso, 0.08)
 	if prueba == 0:
 		global_position.z = 0.0
 	_resbalar_del_borde(delta)
